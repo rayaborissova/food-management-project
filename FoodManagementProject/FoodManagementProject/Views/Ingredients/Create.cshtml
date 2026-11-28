@@ -5,6 +5,8 @@
 }
 
 <div class="page page--narrow">
+    <a asp-action="Index" class="back-link">Back to ingredients</a>
+
     <h1 class="page__title">Create ingredient</h1>
     <p class="page__lead">Add a new ingredient to the catalogue.</p>
 
@@ -12,31 +14,38 @@
         <div asp-validation-summary="ModelOnly" class="form-errors"></div>
 
         <div class="field">
-            <label asp-for="CategoryId" class="field__label"></label>
-            <input asp-for="CategoryId" class="input" />
-            <span asp-validation-for="CategoryId" class="field__error"></span>
-        </div>
-
-        <div class="field">
-            <label asp-for="IngredientName" class="field__label"></label>
-            <input asp-for="IngredientName" class="input" />
+            <label asp-for="IngredientName" class="field__label">Name</label>
+            <input asp-for="IngredientName" class="input input--full" />
             <span asp-validation-for="IngredientName" class="field__error"></span>
         </div>
 
         <div class="field">
-            <label asp-for="IngredientSource" class="field__label"></label>
-            <input asp-for="IngredientSource" class="input" />
+            <label asp-for="CategoryId" class="field__label">Category</label>
+            <span class="select-box">
+                <select asp-for="CategoryId" asp-items="ViewBag.CategoryId" class="input input--full">
+                    <option value="">Choose a category</option>
+                </select>
+                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+            </span>
+            <span asp-validation-for="CategoryId" class="field__error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="IngredientSource" class="field__label">Source</label>
+            <input asp-for="IngredientSource" class="input input--full" />
+            <span class="field__hint">Internal note on where the data came from</span>
             <span asp-validation-for="IngredientSource" class="field__error"></span>
         </div>
 
         <div class="field">
-            <label asp-for="Status" class="field__label"></label>
-            <input asp-for="Status" class="input" />
+            <label asp-for="Status" class="field__label">Status</label>
+            <input asp-for="Status" class="input input--full" />
             <span asp-validation-for="Status" class="field__error"></span>
         </div>
 
-        <button type="submit" class="btn btn--primary">Create</button>
+        <div class="form-actions">
+            <button type="submit" class="btn btn--primary">Create an ingredient</button>
+            <a asp-action="Index" class="btn btn--outline">Cancel</a>
+        </div>
     </form>
-
-    <a asp-action="Index" class="back-link">Back to List</a>
 </div>

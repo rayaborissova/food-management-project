@@ -11,13 +11,13 @@
 
     <dl class="details-list">
         <dt>Name</dt>
-        <dt>@Model.DisplayName</dt>
+        <dd>@Model.DisplayName</dd>
 
         <dt>Email</dt>
-        <dt>@Model.Email</dt>
+        <dd>@Model.Email</dd>
 
         <dt>Role</dt>
-        <dt>@Model.UserRole</dt>
+        <dd>@Model.UserRole</dd>
     </dl>
 
     <form asp-controller="Admin" asp-action="Delete" asp-route-id="@Model.UserId" method="post">

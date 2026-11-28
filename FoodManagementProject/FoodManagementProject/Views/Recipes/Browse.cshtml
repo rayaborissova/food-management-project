@@ -5,46 +5,56 @@
 }
 
 <div class="page page--wide">
-    <h1 class="page__title">Public recipes</h1>
-    <p class="page__lead">Recipes shared by everyone. The ones ypu can cook with what is fridge come first.</p>
+    <div class="page-head">
+        <h1 class="page__title">Recipes</h1>
+        <a asp-controller="Recipes" asp-action="Create" class="icon-btn" title="New recipe"><i class="ti ti-plus" aria-hidden="true"></i><span class="visually-hidden">New recipe</span></a>
+    </div>
+
+    <nav class="seg-tabs" aria-label="Recipes">
+        <a asp-controller="Recipes" asp-action="Index">My recipes</a>
+        <a asp-controller="Recipes" asp-action="Browse" class="is-active" aria-current="page">Browse</a>
+    </nav>
+
+    <p class="page__lead">Recipes shared by everyone. The ones you can cook with what's in your fridge come first.</p>
 
     <form asp-controller="Recipes" asp-action="Browse" method="get" class="search">
-        <label for="recipe-search" class="field__label">Search by title</label>
-        <div class="search__controls">
-            <input id="recipe-search" type="search" name="search" value="@ViewData["Search"]" class="input" />
-            <button type="submit" class="btn btn--primary">Search</button>
-        </div>   
+        <label class="search-box">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="search" name="search" value="@ViewData["Search"]" class="input" placeholder="Search recipes" aria-label="Search recipes"/>
+        </label>
     </form>
 
     @if (!Model.Any())
     {
-        <p class="empty-state">No public recipes found.</p>
+        <p class="empty-state">@(string.IsNullOrEmpty(ViewData["Search"] as string) ? "No public recipes yet." : "No recipes match your search.")</p>
     } else
     {
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Recipe</th>
-                        <th scope="col">By</th>
-                        <th scope="col">Time</th>
-                        <th scope="col">You have</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var recipe in Model)
-                    {
-                        <tr>
-                            <td><a asp-controller="Recipes" asp-action="Details" asp-route-id="@recipe.RecipeId">@recipe.Title</a></td>
-                            <td>@recipe.AuthorName</td>
-                            <td>@(recipe.TotalMinutes > 0 ? recipe.TotalMinutes + " min" : "Not specified")</td>
-                            <td><span class="chip chipp--@(recipe.HaveCount == recipe.IngredientCount ? "ok": "none")">@recipe.HaveCount / @recipe.IngredientCount</span></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+        <ul class="recipe-grid">
+            @foreach (var recipe in Model)
+            {
+                var ratio = recipe.IngredientCount == 0 ? 0 : recipe.HaveCount * 100 / recipe.IngredientCount;
+                var complete = recipe.IngredientCount > 0 && recipe.HaveCount == recipe.IngredientCount;
+                var meta = new List<string>();
+                if (recipe.Servings is > 0) meta.Add($"{recipe.Servings} {(recipe.Servings == 1 ? "serving" : "servings")}");
+                if (recipe.TotalMinutes > 0) meta.Add($"{recipe.TotalMinutes} min");
+                meta.Add($"{recipe.IngredientCount} {(recipe.IngredientCount == 1 ? "ingredient" : "ingredients")}");
 
-    <a asp-controller="Recipes" asp-action="Index" class="back-link">My recipes</a>
+                <li>
+                    <a asp-controller="Recipes" asp-action="Details" asp-route-id="@recipe.RecipeId" class="recipe-card">
+                        <span class="recipe-card__head">
+                            <span class="recipe-card__title">@recipe.Title</span>
+                            <span class="recipe-card__author">by @recipe.AuthorName</span>
+                        </span>
+                        <span class="recipe-card__meta">@string.Join(" · ", meta)</span>
+                        <span class="recipe-card__have @(complete ? "is-complete" : "")">
+                            <span class="have-bar" aria-hidden="true"><span style="width: @(ratio)%"></span></span>
+                            <span>
+                                You have @recipe.HaveCount/@recipe.IngredientCount@(complete ? " ✓" : "")
+                            </span>
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
 </div>

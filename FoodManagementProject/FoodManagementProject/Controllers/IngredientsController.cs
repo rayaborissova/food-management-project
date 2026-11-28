@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using FoodManagementProject.Models;
 using Microsoft.AspNetCore.Authorization;
 using FoodManagementProject.Services;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace FoodManagementProject.Controllers
 {
@@ -29,8 +30,12 @@ namespace FoodManagementProject.Controllers
                 ingredients = ingredients.Where(i => i.IngredientNameNormalized.Contains(search) || EF.Functions.TrigramsSimilarity(i.IngredientNameNormalized, search) >= 0.17) // 0.17 was chosen based on the "chik" search, I wanted to output all chicken related ingredients
                     .OrderByDescending(i => EF.Functions.TrigramsSimilarity(i.IngredientNameNormalized, search));
                 //either contains exactly or by string similarity; ordered by the biggest string % match
+            } else
+            {
+                ingredients = ingredients.OrderBy(i => i.IngredientName);
             }
 
+            ViewData["Search"] = search;
             return View(await ingredients.ToListAsync());
         }
 
@@ -52,8 +57,9 @@ namespace FoodManagementProject.Controllers
         }
 
         // GET: INGREDIENTS/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
+            ViewBag.CategoryId = new SelectList(await _context.Categories.OrderBy(c => c.CategoryName).ToListAsync(), "CategoryId", "CategoryName");
             return View();
         }
 
@@ -63,6 +69,7 @@ namespace FoodManagementProject.Controllers
         public async Task<IActionResult> Create([Bind("IngredientId,CategoryId,IngredientName,IngredientSource,Status")] Ingredient ingredient)
         {
             // search form is derived from the name, not typed by hand
+            ingredient.IngredientName = IngredientNormalizer.Clean(ingredient.IngredientName ?? string.Empty);
             ingredient.IngredientNameNormalized = IngredientNormalizer.Normalize(ingredient.IngredientName ?? string.Empty);
             ModelState.Remove(nameof(Ingredient.IngredientNameNormalized));
 
@@ -79,6 +86,7 @@ namespace FoodManagementProject.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            ViewBag.CategoryId = new SelectList(await _context.Categories.OrderBy(c => c.CategoryName).ToListAsync(), "CategoryId", "CategoryName", ingredient.CategoryId);
             return View(ingredient);
         }
 
@@ -97,6 +105,7 @@ namespace FoodManagementProject.Controllers
             }
 
             ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null; // only addresses inside this site are kept
+            ViewBag.CategoryId = new SelectList(await _context.Categories.OrderBy(c => c.CategoryName).ToListAsync(), "CategoryId", "CategoryName", ingredient.CategoryId);
             return View(ingredient);
         }
 
@@ -111,6 +120,7 @@ namespace FoodManagementProject.Controllers
             }
 
             // search form is derived from the name, not typed by hand
+            ingredient.IngredientName = IngredientNormalizer.Clean(ingredient.IngredientName ?? string.Empty);
             ingredient.IngredientNameNormalized = IngredientNormalizer.Normalize(ingredient.IngredientName ?? string.Empty);
             ModelState.Remove(nameof(Ingredient.IngredientNameNormalized));
 
@@ -149,6 +159,7 @@ namespace FoodManagementProject.Controllers
             }
 
             ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+            ViewBag.CategoryId = new SelectList(await _context.Categories.OrderBy(c => c.CategoryName).ToListAsync(), "CategoryId", "CategoryName", ingredient.CategoryId);
             return View(ingredient);
         }
 

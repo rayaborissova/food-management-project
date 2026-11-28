@@ -139,6 +139,12 @@ public class InventoryController : HouseholdControllerBase
                 ModelState.AddModelError($"Items[{i}].Quantity", $"Quantity for {item.IngredientName} must be greater than zero.");
             }
 
+            // quantity above the requirement, an error is displayed
+            if (item.Quantity.HasValue && (item.Quantity.Value > 99999999.99m || decimal.Round(item.Quantity.Value, 2) != item.Quantity.Value))
+            {
+                ModelState.AddModelError($"Items[{i}].Quantity", $"For {item.IngredientName}, use at most two decimal places and a quantity no greater than 99,999,999.99.");
+            }
+
             //if either quantity or unit are not present, an error is displayed
             if (item.Quantity.HasValue != item.UnitId.HasValue)
             {
@@ -252,6 +258,12 @@ public class InventoryController : HouseholdControllerBase
         if (model.Quantity.HasValue && model.Quantity.Value <= 0)
         {
             ModelState.AddModelError(nameof(model.Quantity), "Quantity must be greater than zero.");
+        }
+
+        // quantity above the requirement, an error is displayed
+        if (model.Quantity.HasValue && (model.Quantity.Value > 99999999.99m || decimal.Round(model.Quantity.Value, 2) != model.Quantity.Value))
+        {
+            ModelState.AddModelError(nameof(model.Quantity), "Use at most two decimal places and a quantity no greater than 99,999,999.99.");
         }
 
         // either both or empty

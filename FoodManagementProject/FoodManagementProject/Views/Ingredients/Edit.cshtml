@@ -1,50 +1,58 @@
 @model FoodManagementProject.Models.Ingredient
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit ingredient";
+    var backUrl = ViewData["ReturnUrl"] as string ?? Url.Action("Index");
 }
 
-<h1>Edit</h1>
+<div class="page page--narrow">
+    <a href="@backUrl" class="back-link">Back</a>
 
-<h4>Ingredient</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="IngredientId" />
-            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-            <div class="form-group">
-                <label asp-for="CategoryId" class="control-label"></label>
-                <input asp-for="CategoryId" class="form-control" />
-                <span asp-validation-for="CategoryId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="IngredientName" class="control-label"></label>
-                <input asp-for="IngredientName" class="form-control" />
-                <span asp-validation-for="IngredientName" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="IngredientSource" class="control-label"></label>
-                <input asp-for="IngredientSource" class="form-control" />
-                <span asp-validation-for="IngredientSource" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-                <input asp-for="Status" class="form-control" />
-                <span asp-validation-for="Status" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
+    <h1 class="page__title">Edit ingredient</h1>
+    <p class="page__lead">Changes apply to every household that uses this ingredient.</p>
 
-<div>
-    <a href="@(ViewData["ReturnUrl"] ?? Url.Action("Index"))">Back</a>
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="form-errors"></div>
+        <input type="hidden" asp-for="IngredientId" />
+        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+        <div class="field">
+            <label asp-for="IngredientName" class="field__label">Name</label>
+            <input asp-for="IngredientName" class="input input--full" />
+            <span asp-validation-for="IngredientName" class="field__error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="CategoryId" class="field__label">Category</label>
+            <span class="select-box">
+                <select asp-for="CategoryId" asp-items="ViewBag.CategoryId" class="input input--full">
+                    <option value="">Choose a category</option>
+                </select>
+                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+            </span>
+            <span asp-validation-for="CategoryId" class="field__error"></span>
+        </div>
+        
+        <div class="field">
+            <label asp-for="IngredientSource" class="field__label">Source</label>
+            <input asp-for="IngredientSource" class="input input--full" />
+            <span class="field__hint">Internal note on where the data came from</span>
+            <span asp-validation-for="IngredientSource" class="field__error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Status" class="field__label">Status</label>
+            <input asp-for="Status" class="input input--full" />
+            <span asp-validation-for="Status" class="field__error"></span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn--primary">Save changes</button>
+            <a href="@backUrl" class="btn btn--outline">Cancel</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }
