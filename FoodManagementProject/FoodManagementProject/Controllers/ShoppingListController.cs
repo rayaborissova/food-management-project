@@ -15,6 +15,12 @@ public class ShoppingListController : HouseholdControllerBase
         _context = context;
     }
 
+    private static string Amount(decimal? quantity, Unit? unit)
+    {
+        return quantity.HasValue ? $"{quantity.Value:0.##} {unit?.UnitName}".Trim() : "no amount";
+    }
+
+
     // GET: SHOPPINGLISTITEMS
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -152,27 +158,55 @@ public class ShoppingListController : HouseholdControllerBase
             return View("Review", model);
         }
 
-        var existingIngredientIds = await _context.ShoppingListItems.Where(item => item.HouseholdId == HouseholdId && !item.IsPurchased && ingredientIds.Contains(item.IngredientId)).Select(item => item.IngredientId).ToListAsync(); 
+        var listed = (await _context.ShoppingListItems.Include(i => i.Unit).Where(i => i.HouseholdId == HouseholdId && !i.IsPurchased && ingredientIds.Contains(i.IngredientId)).ToListAsync())
+            .GroupBy(i => i.IngredientId).ToDictionary(g => g.Key, g => g.First());
+
+        var units = model.AvailableUnits.ToDictionary(u => u.UnitId);
 
         var dateAdded = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
+        var added = 0;
+        var filled = 0;
+        var differences = new List<string>();
 
-        var newItems = model.Items.Where(item => !existingIngredientIds.Contains(item.IngredientId)).Select(item => new ShoppingListItem
+        foreach (var item in model.Items)
         {
-            HouseholdId = HouseholdId, 
-            IngredientId = item.IngredientId,
-            Quantity = item.Quantity,
-            UnitId = item.UnitId,
-            IsPurchased = false,
-            ItemSource = "manual",
-            DateAdded = dateAdded
-        }).ToList();
+            if (!listed.TryGetValue(item.IngredientId, out var existing))
+            {
+                _context.ShoppingListItems.Add(new ShoppingListItem
+                {
+                    HouseholdId = HouseholdId,
+                    IngredientId = item.IngredientId,
+                    Quantity = item.Quantity,
+                    UnitId = item.UnitId,
+                    IsPurchased = false,
+                    ItemSource = "manual",
+                    DateAdded = dateAdded
+                });
+                added++;
+            }
+            else if (!existing.Quantity.HasValue && item.Quantity.HasValue)
+            {
+                // filling in
+                existing.Quantity = item.Quantity;
+                existing.UnitId = item.UnitId;
+                filled++;
+            }
+            else if (item.Quantity.HasValue && (existing.Quantity != item.Quantity || existing.UnitId != item.UnitId))
+            {
+                var unit = item.UnitId.HasValue && units.TryGetValue(item.UnitId.Value, out var u) ? u : null;
+                differences.Add($"{item.IngredientName} (wanted {Amount(item.Quantity, unit)}, list has {Amount(existing.Quantity, existing.Unit)})");
+            }
+        }
 
-        _context.ShoppingListItems.AddRange(newItems);
         await _context.SaveChangesAsync();
 
-        var skippedCount = model.Items.Count - newItems.Count;
+        var parts = new List<string>();
 
-        TempData["ShoppingListSuccess"] = $"{newItems.Count} items added. " + $"{skippedCount} already on the shopping list were skipped.";
+        if (added > 0) parts.Add($"{added} items added.");
+        if (filled > 0) parts.Add($"{filled} listed without an amount now has the amount you entered.");
+        if (differences.Count > 0) parts.Add("Already on your list with a different amount: " + string.Join("; ", differences) + ". Edit them below if needed.");
+
+        TempData["ShoppingListSuccess"] = parts.Count > 0 ? string.Join(" ", parts) : "Everything was already on your shopping list.";
 
         return RedirectToAction(nameof(Index));
     }
@@ -186,7 +220,7 @@ public class ShoppingListController : HouseholdControllerBase
         }
 
         var item = await _context.ShoppingListItems.Include(item => item.Ingredient).
-            FirstOrDefaultAsync(item => item.ShoppingListItemId == id.Value && item.HouseholdId == HouseholdId && !item.IsPurchased); 
+            FirstOrDefaultAsync(item => item.ShoppingListItemId == id.Value && item.HouseholdId == HouseholdId && !item.IsPurchased);
 
         if (item == null)
         {
@@ -332,7 +366,7 @@ public class ShoppingListController : HouseholdControllerBase
         var itemIds = purchasedItemIds.Distinct().ToArray();
 
         var items = await _context.ShoppingListItems.Include(item => item.Ingredient).Include(item => item.Unit).
-            Where(item => itemIds.Contains(item.ShoppingListItemId) && item.HouseholdId == HouseholdId && !item.IsPurchased).OrderBy(item => item.Ingredient.IngredientName).ToListAsync(); 
+            Where(item => itemIds.Contains(item.ShoppingListItemId) && item.HouseholdId == HouseholdId && !item.IsPurchased).OrderBy(item => item.Ingredient.IngredientName).ToListAsync();
 
         if (items.Count != itemIds.Length)
         {
@@ -465,8 +499,8 @@ public class ShoppingListController : HouseholdControllerBase
         }
 
         var item = await _context.ShoppingListItems.Include(e => e.Ingredient).Include(e => e.Unit)
-            .FirstOrDefaultAsync(e => e.ShoppingListItemId == id.Value && e.HouseholdId == HouseholdId && !e.IsPurchased); 
-        
+            .FirstOrDefaultAsync(e => e.ShoppingListItemId == id.Value && e.HouseholdId == HouseholdId && !e.IsPurchased);
+
         if (item == null)
         {
             return NotFound();
@@ -480,14 +514,14 @@ public class ShoppingListController : HouseholdControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        if(id==null)
+        if (id == null)
         {
             return NotFound();
         }
 
         var item = await _context.ShoppingListItems.
-            FirstOrDefaultAsync(e=>e.ShoppingListItemId == id.Value && e.HouseholdId == HouseholdId && !e.IsPurchased);
-        
+            FirstOrDefaultAsync(e => e.ShoppingListItemId == id.Value && e.HouseholdId == HouseholdId && !e.IsPurchased);
+
         if (item == null)
         {
             return NotFound();

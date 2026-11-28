@@ -268,9 +268,15 @@ namespace FoodManagementProject.Controllers
 
             var openReports = await _context.IngredientReports.AsNoTracking().Where(r => r.ReportStatus == ReportStatuses.Open).Select(r => r.DateCreated).ToListAsync();
 
+            var recipeReports = await _context.RecipeReports.AsNoTracking().Where(r => r.ReportStatus == RecipeReportStatuses.Open).Select(r => r.DateCreated).ToListAsync();
+
+            var (recipeHint, recipeStatus) = DashboardHelper.WaitingHint(recipeReports, now);
+
             var suggestionsDecided = await _context.IngredientRequests.AsNoTracking().Where(r => r.DateReviewed > weekAgo).GroupBy(r => r.RequestStatus).Select(g => new { Status = g.Key, Count = g.Count() }).ToListAsync();
 
             var reportsHandled = await _context.IngredientReports.AsNoTracking().Where(r => r.DateReviewed > weekAgo).CountAsync();
+
+            var recipeReportsHandled = await _context.RecipeReports.AsNoTracking().Where(r => r.DateReviewed > weekAgo).CountAsync();
 
             int Decided(string status) => suggestionsDecided.FirstOrDefault(s => s.Status == status)?.Count ?? 0;
 
@@ -289,13 +295,129 @@ namespace FoodManagementProject.Controllers
                     new() {Title = "Reports waiting", Icon="flag", Value= openReports.Count.ToString(),
                         Hint = reportsHint, HintStatus = reportsStatus,
                         Controller = "Moderation", Action = "Reports" },
+                    new() {Title = "Recipe reports waiting", Icon="chef-hat", Value= recipeReports.Count.ToString(),
+                        Hint = recipeHint, HintStatus = recipeStatus,
+                        Controller = "Moderation", Action = "RecipeReports" },
                     new() {Title = "Suggestions decided this week", Icon="checks", Value= (Decided(RequestStatuses.Approved) + Decided(RequestStatuses.Rejected)).ToString(),
                         Hint = $"{Decided(RequestStatuses.Approved)} approved · {Decided(RequestStatuses.Rejected)} rejected",
                         Controller = "Moderation", Action = "History" },
                     new() {Title = "Reports handled this week", Icon="circle-check", Value= reportsHandled.ToString(),
                         Controller = "Moderation", Action = "ReportHistory" },
+                    new() {Title = "Recipe reports handled this week", Icon="chef-hat", Value= recipeReportsHandled.ToString(),
+                        Controller = "Moderation", Action = "RecipeReportHistory" }
                 }
             });
+        }
+
+        // recipe reports
+
+        [HttpGet]
+        public async Task<IActionResult> RecipeReports()
+        {
+            var open = await _context.RecipeReports.AsNoTracking().Include(r => r.Reporter).Include(r => r.Recipe).ThenInclude(rec => rec.Author).Where(r => r.ReportStatus == RecipeReportStatuses.Open).OrderBy(r => r.DateCreated).ToListAsync();
+
+            return View(open);
+        }
+
+        // report with the recipe content
+        private async Task<RecipeReportDecisionViewModel?> LoadRecipeReportAsync(int id, string? note = null)
+        {
+            var report = await _context.RecipeReports.AsNoTracking().Include(r => r.Reporter).Include(r => r.Recipe).ThenInclude(rec => rec.Author).Include(r => r.Recipe).ThenInclude(rec => rec.Ingredients).ThenInclude(i => i.Ingredient).Include(r => r.Recipe).ThenInclude(rec => rec.Ingredients).ThenInclude(i => i.Unit).FirstOrDefaultAsync(r => r.ReportId == id && r.ReportStatus == RecipeReportStatuses.Open);
+
+            if (report == null)
+            {
+                return null;
+            }
+
+            var others = await _context.RecipeReports.CountAsync(r => r.RecipeId == report.RecipeId && r.ReportId != id && r.ReportStatus == RecipeReportStatuses.Open);
+
+            return new RecipeReportDecisionViewModel { ReportId = id, Note = note, Report = report, OtherOpenReports = others };
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ReviewRecipeReport(int id)
+        {
+            var model = await LoadRecipeReportAsync(id);
+
+            if (model == null)
+            {
+                TempData["ModerationError"] = "This report was not found or has already been handled by someone else.";
+                return RedirectToAction(nameof(RecipeReports));
+            }
+
+            return View(model);
+        }
+
+        // when there is nothing wrong with a recipe
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> DismissRecipeReport(RecipeReportDecisionViewModel form)
+        {
+            return DecideRecipeReportAsync(form, unpublish: false);
+        }
+
+        // the recipe breaks the rules and becomes private
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> Unpublish(RecipeReportDecisionViewModel form)
+        {
+            return DecideRecipeReportAsync(form, unpublish: true);
+        }
+
+        private async Task<IActionResult> DecideRecipeReportAsync(RecipeReportDecisionViewModel form, bool unpublish)
+        {
+            var note = (form.Note ?? string.Empty).Trim();
+
+            if (note.Length == 0 || note.Length > 300)
+            {
+                ModelState.AddModelError(nameof(form.Note), unpublish ? "Explain briefly why the recipe is unpublished. The reporter will see it." : "Explain briefly why nothing needs to change. The reporter will see it.");
+
+                var invalid = await LoadRecipeReportAsync(form.ReportId, form.Note);
+                if (invalid == null)
+                {
+                    TempData["ModerationError"] = "This report was not found or has already been handled by someone else.";
+                    return RedirectToAction(nameof(RecipeReports));
+                }
+
+                return View("ReviewRecipeReport", invalid);
+            }
+
+            var reviewerId = CurrentUserId;
+            var now = Now;
+            var newStatus = unpublish ? RecipeReportStatuses.Unpublished : RecipeReportStatuses.Dismissed;
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            // to avoid double decisions, the update only matches while the report is active
+            var claimed = await _context.RecipeReports.Where(r => r.ReportId == form.ReportId && r.ReportStatus == RecipeReportStatuses.Open).ExecuteUpdateAsync(s => s.SetProperty(r => r.ReportStatus, newStatus).SetProperty(r => r.ReviewedBy, (int?)reviewerId).SetProperty(r => r.DateReviewed, (DateTime?)now).SetProperty(r => r.ReviewNote, note));
+
+            if (claimed == 0)
+            {
+                await transaction.RollbackAsync();
+                TempData["ModerationError"] = "This report was already handled by someone else.";
+                return RedirectToAction(nameof(RecipeReports));
+            }
+
+            if (unpublish)
+            {
+                var recipeId = await _context.RecipeReports.Where(r => r.ReportId == form.ReportId).Select(r => r.RecipeId).FirstAsync();
+
+                await _context.Recipes.Where(r => r.RecipeId == recipeId).ExecuteUpdateAsync(s => s.SetProperty(r => r.Visibility, RecipeVisibilities.Private));
+
+                await _context.RecipeReports.Where(r => r.RecipeId == recipeId && r.ReportStatus == RecipeReportStatuses.Open).ExecuteUpdateAsync(s => s.SetProperty(r => r.ReportStatus, RecipeReportStatuses.Unpublished).SetProperty(r => r.ReviewedBy, (int?)reviewerId).SetProperty(r => r.DateReviewed, (DateTime?)now).SetProperty(r => r.ReviewNote, note));
+            }
+            await transaction.CommitAsync();
+
+            TempData["ModerationMessage"] = unpublish ? "Recipe unpublished." : "Report dismissed.";
+            return RedirectToAction(nameof(RecipeReports));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> RecipeReportHistory()
+        {
+            var handled = await _context.RecipeReports.AsNoTracking().Include(r => r.Recipe).Include(r => r.Reporter).Include(r => r.Reviewer).Where(r => r.ReportStatus != RecipeReportStatuses.Open).OrderByDescending(r => r.DateReviewed).Take(100).ToListAsync();
+
+            return View(handled);
         }
     }
 }

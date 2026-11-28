@@ -5,52 +5,63 @@
 }
 
 <div class="page page--wide">
-    <h1 class="page__title">My recipes</h1>
+
+    <div class="page-head">
+        <h1 class="page__title">Recipes</h1>
+        <a asp-controller="Recipes" asp-action="Create" class="icon-btn" title="New recipe"><i class="ti ti-plus" aria-hidden="true"></i><span class="visually-hidden">New recipe</span></a>
+    </div>
+
+    <nav class="seg-tabs" aria-label="Recipes">
+        <a asp-controller="Recipes" asp-action="Index" class="is-active" aria-current="page">My recipes</a>
+        <a asp-controller="Recipes" asp-action="Browse">Browse</a>
+    </nav>
 
     @if (TempData["RecipeMessage"] is string message)
     {
-        <p role="status">@message</p>
+        <p role="status" class="notice">@message</p>
     }
-
-    <div class="toolbar">
-        <a asp-controller="Recipes" asp-action="Create" class="btn btn--primary">New recipe</a>
-        <a asp-controller="Recipes" asp-action="Browse" class="btn btn--outline">Browse public recipes</a>
-    </div>
 
     @if (!Model.Any())
     {
+        <div class="empty-state">
+            <p>No recipes yet. Create your first or see what others are cooking.</p>
+            <div class="toolbar">
+                <a asp-controller="Recipes" asp-action="Create" class="btn btn--primary">New recipe</a>
+                <a asp-controller="Recipes" asp-action="Browse" class="btn btn--outline">Browse recipes</a>
+            </div>
+        </div>
         <p class="empty-state">You haven't added any recipes yet.</p>
     }
     else
     {
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Recipes</th>
-                        <th scope="col">Visibility</th>
-                        <th scope="col">Servings</th>
-                        <th scope="col">Time</th>
-                        <th scope="col">Ingredients</th>
-                        <th scope="col">You have</th>
-                        <th scope="col">Updated</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var recipe in Model)
-                    {
-                        <tr>
-                            <td><a asp-controller="Recipes" asp-action="Details" asp-route-id="@recipe.RecipeId">@recipe.Title</a></td>
-                            <td><span class="status status--@recipe.Visibility">@recipe.Visibility</span></td>
-                            <td>@recipe.Servings</td>
-                            <td>@(recipe.TotalMinutes > 0 ? recipe.TotalMinutes + " min" : "Not specified")</td>
-                            <td>@recipe.IngredientCount</td>
-                            <td>@recipe.HaveCount / @recipe.IngredientCount</td>
-                            <td>@recipe.DateUpdated.ToString("dd/MM/yyyy")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <ul class="recipe-grid">
+            @foreach (var recipe in Model)
+            {
+                var ratio = recipe.IngredientCount == 0 ? 0 : recipe.HaveCount * 100 / recipe.IngredientCount;
+                var complete = recipe.IngredientCount > 0 && recipe.HaveCount == recipe.IngredientCount;
+                var meta = new List<string>();
+                if (recipe.Servings is > 0) meta.Add($"{recipe.Servings} servings");
+                if (recipe.TotalMinutes > 0) meta.Add($"{recipe.TotalMinutes} min");
+                meta.Add($"{recipe.IngredientCount} ingredients");
+
+                <li>
+                    <a asp-controller="Recipes" asp-action="Details" asp-route-id="@recipe.RecipeId" class="recipe-card">
+                        <span class="recipe-card__head">
+                            <span class="recipe-card__title">@recipe.Title</span>
+                            <span class="status status--@recipe.Visibility">@recipe.Visibility</span>
+                        </span>
+                        <span class="recipe-card__meta">@string.Join(" · ", meta)</span>
+                        <span class="recipe-card__have @(complete ? "is-complete" : "")">
+                            <span class="have-bar" aria-hidden="true"><span style="width: @(ratio)%"></span></span>
+                            <span>
+                                You have @recipe.HaveCount/@recipe.IngredientCount@(complete ? " ✓" : "")
+                            </span>
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
     }
+
+    <p class="recipe-footer-link"><a asp-controller="RecipeReports" asp-action="Index">My recipe reports</a></p>
 </div>

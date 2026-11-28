@@ -68,6 +68,10 @@ namespace FoodManagementProject.Models
         // the ingredients currently available in the inventory
         public HashSet<int> OwnedIngredientIds { get; set; } = new();
 
+        // when a recipe is unpublishe, author can see why
+        public string? UnpublishNote { get; set; }
+        public DateTime? UnpublishDate { get; set; }
+
         public int HaveCount => Recipe.Ingredients.Count(i => OwnedIngredientIds.Contains(i.IngredientId));
         public int MissingCount => Recipe.Ingredients.Count - HaveCount;
     }

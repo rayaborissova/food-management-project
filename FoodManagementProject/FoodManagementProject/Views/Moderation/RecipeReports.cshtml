@@ -1,0 +1,54 @@
+﻿@model List<FoodManagementProject.Models.RecipeReport>
+
+@{
+    ViewData["Title"] = "Recipe reports";
+}
+
+<div class="page page--wide">
+    <h1 class="page__title">Recipe reports</h1>
+
+    @if (TempData["ModerationMessage"] is string message)
+    {
+        <p class="notice" role="status">@message</p>
+    }
+    @if (TempData["ModerationError"] is string error)
+    {
+        <p class="notice notice--error" role="alert">@error</p>
+    }
+
+    @if (!Model.Any())
+    {
+        <p class="empty-state">No reports are waiting for review.</p>
+    } else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Recipe</th>
+                        <th scope="col">Author</th>
+                        <th scope="col">Reason</th>
+                        <th scope="col">Reported by</th>
+                        <th scope="col">Waiting</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var report in Model)
+                    {
+                        <tr>
+                            <td>@report.Recipe.Title</td>
+                            <td>@report.Recipe.Author.DisplayName</td>
+                            <td>@RecipeReportReasons.Label(report.Reason)</td>
+                            <td>@report.Reporter.DisplayName</td>
+                            <td>@((int)(DateTime.UtcNow - report.DateCreated).TotalDays) days</td>
+                            <td><a asp-controller="Moderation" asp-action="ReviewRecipeReport" asp-route-id="@report.ReportId" class="btn btn--primary btn--sm">Review</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    
+    <a asp-controller="Moderation" asp-action="Dashboard" class="back-link">Back to the dashboard</a>
+</div>

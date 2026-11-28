@@ -8,6 +8,14 @@
 <div class="page">
     <h1 class="page__title">@recipe.Title</h1>
 
+    @if (Model.UnpublishNote != null)
+    {
+        <p class="form-errors" role="status">
+            A moderator made this recipe private on @Model.UnpublishDate?.ToString("dd/MM/yyyy"): @Model.UnpublishNote
+            If you publish it again, it can be reported again.
+        </p>
+    }
+
     @if (TempData["RecipeMessage"] is string message)
     {
         <p role="status">@message</p>
@@ -29,6 +37,10 @@
             <a asp-controller="Recipes" asp-action="Edit" asp-route-id="@recipe.RecipeId" class="btn btn--outline">Edit</a>
             <a asp-controller="Recipes" asp-action="Delete" asp-route-id="@recipe.RecipeId" class="btn btn--danger">Delete</a>
         </div>
+    }
+    else
+    {
+        <a asp-controller="RecipeReports" asp-action="Create" asp-route-recipeId="@recipe.RecipeId" class="report-link">Report this recipe</a>
     }
 
     <h2>Ingredients</h2>

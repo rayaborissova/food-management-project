@@ -1,0 +1,70 @@
+﻿@model FoodManagementProject.Models.RecipeReportDecisionViewModel
+
+@{
+    ViewData["Title"] = "Review recipe report";
+    var report = Model.Report;
+    var recipe = report.Recipe;
+}
+
+<div class="page">
+    <h1 class="page__title">Review recipe report</h1>
+
+    <dl class="details-list">
+        <dt>Reason</dt>
+        <dd>@RecipeReportReasons.Label(report.Reason)</dd>
+
+        <dt>Note from reporter</dt>
+        <dd>@(string.IsNullOrWhiteSpace(report.Note) ? "None" : report.Note)</dd>
+
+        <dt>Reported by</dt>
+        <dd>@report.Reporter.DisplayName on @report.DateCreated.ToString("dd/MM/yyyy")</dd>
+    </dl>
+
+    @if (Model.OtherOpenReports > 0)
+    {
+        <p class="page__lead">@Model.OtherOpenReports other open @(Model.OtherOpenReports == 1 ? "report exists" : "report exist") for this recipe. Unpublishing settles them too.</p>
+    }
+
+    <h2>The recipe</h2>
+    <p class="page__lead">
+        @recipe.Title · by @recipe.Author.DisplayName · currently <span class="status status--@recipe.Visibility">@recipe.Visibility</span>
+    </p>
+
+    <ul class="recipe-ingredients">
+        @foreach (var line in recipe.Ingredients.OrderBy(i => i.Ingredient.IngredientName))
+        {
+            <li>
+                @if (line.Quantity.HasValue)
+                {
+                    <strong>@line.Quantity.Value.ToString("0.##") @line.Unit.Abbreviation</strong>
+                }
+                @line.Ingredient.IngredientName
+                @if (!string.IsNullOrWhiteSpace(line.Note))
+                {
+                    <span class="page__lead">(@line.Note)</span>
+                }
+            </li>
+        }
+    </ul>
+
+    <p class="instructions">@recipe.Instructions</p>
+
+    <form asp-controller="Moderation" asp-action="DismissRecipeReport" method="post">
+        <div asp-validation-summary="ModelOnly" class="form-errors"></div>
+        <input type="hidden" asp-for="ReportId" />
+
+        <div class="field">
+            <label asp-for="Note" class="field__label">Your note (required)</label>
+            <textarea asp-for="Note" class="input" rows="3" maxlength="300"></textarea>
+            <span asp-validation-for="Note" class="field__error"></span>
+            <p class="page__lead">To dismiss: explain why nothing changes, and the reporter will see it. To unpublish: explain what breaks the rules.</p>
+        </div>
+
+        <div class="toolbar">
+            <button type="submit" class="btn btn--outline">Dismiss, no problem found</button>
+            <button type="submit" asp-controller="Moderation" asp-action="Unpublish" class="btn btn--primary">Unpublish the recipe</button>
+        </div>
+    </form>
+
+    <a asp-controller="Moderation" asp-action="RecipeReports" class="back-link">Back to recipe reports</a>
+</div>

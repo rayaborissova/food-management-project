@@ -23,6 +23,7 @@ namespace FoodManagementProject.ViewComponents
                 "suggestions" => await _context.IngredientRequests.CountAsync(r => r.RequestStatus == RequestStatuses.Pending),
                 "open-reports" => await _context.IngredientReports.CountAsync(r => r.ReportStatus == ReportStatuses.Open),
                 "reports" => await _context.IngredientReports.CountAsync(r => r.ReportStatus == ReportStatuses.Forwarded),
+                "recipe-reports" => await _context.RecipeReports.CountAsync(r => r.ReportStatus == RecipeReportStatuses.Open),
                 _ => 0
             };
 

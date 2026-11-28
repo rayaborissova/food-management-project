@@ -17,6 +17,12 @@ namespace FoodManagementProject.Controllers
 
         private static DateTime Now => DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
 
+        // writing the amount as text
+        private static string Amount(decimal? quantity, Unit? unit)
+        {
+            return quantity.HasValue ? $"{quantity.Value:0.##} {unit?.UnitName}".Trim() : "no amount";
+        }
+
         // the ingredients this household has in its inventory rigth now
         private async Task<List<int>> OwnedIngredientIdsAsync()
         {
@@ -60,12 +66,23 @@ namespace FoodManagementProject.Controllers
                 return NotFound();
             }
 
-            return View(new RecipeDetailsViewModel
+            var model = new RecipeDetailsViewModel
             {
                 Recipe = recipe,
                 IsAuthor = recipe.AuthorId == userId,
                 OwnedIngredientIds = (await OwnedIngredientIdsAsync()).ToHashSet()
-            });
+            };
+
+            // the author of a private recipe sees the mod decision, if there is one
+            if (model.IsAuthor && recipe.Visibility == RecipeVisibilities.Private)
+            {
+                var unpublished = await _context.RecipeReports.AsNoTracking().Where(r => r.RecipeId == id && r.ReportStatus == RecipeReportStatuses.Unpublished).OrderByDescending(r => r.DateReviewed).FirstOrDefaultAsync();
+
+                model.UnpublishNote = unpublished?.ReviewNote;
+                model.UnpublishDate = unpublished?.DateReviewed;
+            }
+
+            return View(model);
         }
 
         // ingredient search for the form (JSON)
@@ -360,7 +377,7 @@ namespace FoodManagementProject.Controllers
             }).ToListAsync();
 
             // ordered by the share of ingredients the household has
-            recipes = recipes.OrderByDescending(r => (double)r.HaveCount / Math.Max(1, r.IngredientCount)).ThenBy(r => r.Title).ToList();
+            recipes = recipes.OrderByDescending(r => (double)r.HaveCount / Math.Max(1, r.IngredientCount)).ThenBy(r => r.DateUpdated).ToList();
 
             ViewData["Search"] = search;
             return View(recipes);
@@ -373,7 +390,7 @@ namespace FoodManagementProject.Controllers
         {
             var userId = UserId;
 
-            var recipe = await _context.Recipes.AsNoTracking().Include(r => r.Ingredients).FirstOrDefaultAsync(r => r.RecipeId == id && (r.AuthorId == userId || r.Visibility == RecipeVisibilities.Public));
+            var recipe = await _context.Recipes.AsNoTracking().Include(r => r.Ingredients).ThenInclude(r => r.Ingredient).Include(r => r.Ingredients).ThenInclude(r => r.Unit).FirstOrDefaultAsync(r => r.RecipeId == id && (r.AuthorId == userId || r.Visibility == RecipeVisibilities.Public));
 
             if (recipe == null)
             {
@@ -383,26 +400,55 @@ namespace FoodManagementProject.Controllers
             var owned = await OwnedIngredientIdsAsync();
 
             // the shopping list holds only one entry per ingredient
-            var listed = await _context.ShoppingListItems.Where(i => i.HouseholdId == HouseholdId && !i.IsPurchased).Select(i => i.IngredientId).ToListAsync();
-
-            var toAdd = recipe.Ingredients.Where(i => !owned.Contains(i.IngredientId) && !listed.Contains(i.IngredientId)).ToList();
+            var listed = (await _context.ShoppingListItems.Include(i => i.Unit).Where(i => i.HouseholdId == HouseholdId && !i.IsPurchased).ToListAsync()).GroupBy(i => i.IngredientId).ToDictionary(g => g.Key, g => g.First());
 
             var dateAdded = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
 
-            _context.ShoppingListItems.AddRange(toAdd.Select(i => new ShoppingListItem
+            var added = 0;
+            var filled = 0;
+            var differences = new List<string>();
+
+            foreach (var line in recipe.Ingredients.Where(i => !owned.Contains(i.IngredientId)))
             {
-                HouseholdId = HouseholdId,
-                IngredientId = i.IngredientId,
-                Quantity = i.Quantity,
-                UnitId = i.UnitId,
-                IsPurchased = false,
-                ItemSource = "recipe",
-                DateAdded = dateAdded
-            }));
+                if (!listed.TryGetValue(line.IngredientId, out var existing))
+                {
+                    // if not on the list
+                    _context.ShoppingListItems.Add(new ShoppingListItem
+                    {
+                        HouseholdId = HouseholdId,
+                        IngredientId = line.IngredientId,
+                        Quantity = line.Quantity,
+                        UnitId = line.UnitId,
+                        IsPurchased = false,
+                        ItemSource = "recipe",
+                        DateAdded = dateAdded
+                    });
+                    added++;
+                }
+                else if (!existing.Quantity.HasValue && line.Quantity.HasValue)
+                {
+                    // listed without amount, updating to recipe amount
+                    existing.Quantity = line.Quantity;
+                    existing.UnitId = line.UnitId;
+                    filled++;
+                }
+                else if (line.Quantity.HasValue && (existing.Quantity != line.Quantity || existing.UnitId != line.UnitId))
+                {
+                    // if a different amount is already listed, the user decides
+                    differences.Add($"{line.Ingredient.IngredientName} (wanted {Amount(line.Quantity, line.Unit)}, list has {Amount(existing.Quantity, existing.Unit)})");
+                }
+            }
 
             await _context.SaveChangesAsync();
 
-            TempData["RecipeMessage"] = toAdd.Count > 0 ? $"{toAdd.Count} missing ingredients were added to your shopping list." : "Nothing to add: you have everything, or its already on your shopping list.";
+            var parts = new List<string>();
+
+            if (added > 0) parts.Add($"{added} missing ingredients were added to your shopping list.");
+            if (filled > 0) parts.Add($"{filled} listed without an amount now has the recipe amount.");
+            if (differences.Count > 0) parts.Add("Already on your list with a different amount: " + string.Join(";", differences) + ". Edit them on the shopping list if needed.");
+
+
+            TempData["RecipeMessage"] = parts.Count > 0 ? string.Join(" ", parts) : "Nothing to add: you have everything, or its already on your shopping list.";
 
             return RedirectToAction(nameof(Details), new { id });
         }

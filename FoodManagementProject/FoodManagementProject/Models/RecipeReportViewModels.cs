@@ -19,7 +19,7 @@ namespace FoodManagementProject.Models
     }
 
     // the moderator's decision page
-    public class RecipeReportDecisionModel
+    public class RecipeReportDecisionViewModel
     {
         public int ReportId { get; set; }
         public string? Note { get; set; }
