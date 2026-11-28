@@ -32,9 +32,22 @@
     }
 
     <h2>Ingredients</h2>
+
+    <p>
+        <span class="chip chip--@(Model.MissingCount == 0 ? "ok" : "soon")">You have @Model.HaveCount of @recipe.Ingredients.Count ingredients</span>
+    </p>
+
+    @if (Model.MissingCount > 0)
+    {
+        <form asp-controller="Recipes" asp-action="AddMissingToShoppingList" asp-route-id="@recipe.RecipeId" method="post">
+            <button type="submit" class="btn btn--sage">Add the @Model.MissingCount missing ingredients to my shopping list</button>
+        </form>
+    }
+
     <ul class="recipe-ingredients">
         @foreach (var line in recipe.Ingredients.OrderBy(i => i.Ingredient.IngredientName))
         {
+            var have = Model.OwnedIngredientIds.Contains(line.IngredientId);
             <li>
                 @if (line.Quantity.HasValue)
                 {
@@ -45,6 +58,7 @@
                 {
                     <span class="page__lead">(@line.Note)</span>
                 }
+                <span class="chip chip--@(have ? "ok" : "expired")">@(have ? "in your fridge" : "missing")</span>
             </li>
         }
     </ul>

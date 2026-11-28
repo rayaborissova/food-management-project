@@ -121,8 +121,8 @@ namespace FoodManagementProject.Controllers
 
             _context.IngredientReports.Add(new IngredientReport
             {
-                IngredientId = form.IngredientId, 
-                ReportedBy = userId, 
+                IngredientId = form.IngredientId,
+                ReportedBy = userId,
                 Reason = form.Reason,
                 Note = note,
                 SuggestedCategoryId = form.Reason == ReportReasons.WrongCategory ? form.SuggestedCategoryId : null, //only makes sense for a category report
@@ -148,9 +148,5 @@ namespace FoodManagementProject.Controllers
             TempData["ReportMessage"] = removed > 0 ? "Report withdrawn." : "That report can no longer be withdrawn.";
             return RedirectToAction(nameof(Index));
         }
-
-
-
-
     }
 }

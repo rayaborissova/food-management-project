@@ -1,0 +1,45 @@
+﻿@model FoodManagementProject.Models.RecipeReportFormViewModel
+
+@{
+    ViewData["Title"] = "Report a recipe";
+}
+
+<div class="page">
+    <h1 class="page__title">Report a recipe</h1>
+
+    <dl class="details-list">
+        <dt>Recipe</dt>
+        <dd>@Model.RecipeTitle</dd>
+
+        <dt>By</dt>
+        <dd>@Model.AuthorName</dd>
+    </dl>
+
+    <form asp-controller="RecipeReports" asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="form-errors"></div>
+        <input type="hidden" asp-for="RecipeId" />
+
+        <div class="field">
+            <label asp-for="Reason" class="field__label"></label>
+            <select asp-for="Reason" class="input">
+                <option value="">Choose a reason</option>
+                @foreach (var reason in RecipeReportReasons.All)
+                {
+                    <option value="@reason.Value">@reason.Label</option>
+                }
+            </select>
+            <span asp-validation-for="Reason" class="field__error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Note" class="field__label">
+                <textarea asp-for="Note" class="input" rows="3" maxlength="300" placeholder="What is wrong with this recipe?"></textarea>
+                <span asp-validation-for="Note" class="field__error"></span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn--primary">Send report</button>
+    </form>
+
+    <a asp-controller="RecipeReports" asp-action="Index" class="back-link">My recipe reports</a>
+</div>

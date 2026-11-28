@@ -155,6 +155,18 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmlsZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/RecipeReports/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlUmVwb3J0c1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/RecipeReports/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlUmVwb3J0c1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Recipes/Browse.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlc1xCcm93c2UuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Recipes/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlc1xEZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 

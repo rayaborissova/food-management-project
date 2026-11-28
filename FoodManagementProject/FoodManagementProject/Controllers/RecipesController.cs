@@ -2,9 +2,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using FoodManagementProject.Models;
-using Microsoft.AspNetCore.Components.Forms.Mapping;
-using Microsoft.VisualBasic;
-using System.Security.Cryptography.X509Certificates;
 
 namespace FoodManagementProject.Controllers
 {
@@ -335,5 +332,79 @@ namespace FoodManagementProject.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // browsing public recipes
+        [HttpGet]
+        public async Task<IActionResult> Browse(string? search)
+        {
+            var owned = await OwnedIngredientIdsAsync();
+
+            var query = _context.Recipes.AsNoTracking().Where(r => r.Visibility == RecipeVisibilities.Public);
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                search = search.Trim().ToLowerInvariant();
+                query = query.Where(r => r.Title.ToLower().Contains(search));
+            }
+
+            var recipes = await query.OrderByDescending(r => r.DateUpdated).Take(200).Select(r => new RecipeCardViewModel
+            {
+                RecipeId = r.RecipeId,
+                Title = r.Title,
+                AuthorName = r.Author.DisplayName,
+                Visibility = r.Visibility,
+                Servings = r.Servings,
+                TotalMinutes = (r.PrepMinutes ?? 0) + (r.CookMinutes ?? 0),
+                IngredientCount = r.Ingredients.Count,
+                HaveCount = r.Ingredients.Count(i => owned.Contains(i.IngredientId)),
+                DateUpdated = r.DateUpdated
+            }).ToListAsync();
+
+            // ordered by the share of ingredients the household has
+            recipes = recipes.OrderByDescending(r => (double)r.HaveCount / Math.Max(1, r.IngredientCount)).ThenBy(r => r.Title).ToList();
+
+            ViewData["Search"] = search;
+            return View(recipes);
+        }
+
+        // adding the missing ingredients of a recipe to the shopping list
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddMissingToShoppingList(int id)
+        {
+            var userId = UserId;
+
+            var recipe = await _context.Recipes.AsNoTracking().Include(r => r.Ingredients).FirstOrDefaultAsync(r => r.RecipeId == id && (r.AuthorId == userId || r.Visibility == RecipeVisibilities.Public));
+
+            if (recipe == null)
+            {
+                return NotFound();
+            }
+
+            var owned = await OwnedIngredientIdsAsync();
+
+            // the shopping list holds only one entry per ingredient
+            var listed = await _context.ShoppingListItems.Where(i => i.HouseholdId == HouseholdId && !i.IsPurchased).Select(i => i.IngredientId).ToListAsync();
+
+            var toAdd = recipe.Ingredients.Where(i => !owned.Contains(i.IngredientId) && !listed.Contains(i.IngredientId)).ToList();
+
+            var dateAdded = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
+
+            _context.ShoppingListItems.AddRange(toAdd.Select(i => new ShoppingListItem
+            {
+                HouseholdId = HouseholdId,
+                IngredientId = i.IngredientId,
+                Quantity = i.Quantity,
+                UnitId = i.UnitId,
+                IsPurchased = false,
+                ItemSource = "recipe",
+                DateAdded = dateAdded
+            }));
+
+            await _context.SaveChangesAsync();
+
+            TempData["RecipeMessage"] = toAdd.Count > 0 ? $"{toAdd.Count} missing ingredients were added to your shopping list." : "Nothing to add: you have everything, or its already on your shopping list.";
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
     }
 }

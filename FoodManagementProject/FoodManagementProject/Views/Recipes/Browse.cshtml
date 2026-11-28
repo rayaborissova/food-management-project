@@ -1,0 +1,50 @@
+﻿@model List<FoodManagementProject.Models.RecipeCardViewModel>
+
+@{
+    ViewData["Title"] = "Public recipes";
+}
+
+<div class="page page--wide">
+    <h1 class="page__title">Public recipes</h1>
+    <p class="page__lead">Recipes shared by everyone. The ones ypu can cook with what is fridge come first.</p>
+
+    <form asp-controller="Recipes" asp-action="Browse" method="get" class="search">
+        <label for="recipe-search" class="field__label">Search by title</label>
+        <div class="search__controls">
+            <input id="recipe-search" type="search" name="search" value="@ViewData["Search"]" class="input" />
+            <button type="submit" class="btn btn--primary">Search</button>
+        </div>   
+    </form>
+
+    @if (!Model.Any())
+    {
+        <p class="empty-state">No public recipes found.</p>
+    } else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Recipe</th>
+                        <th scope="col">By</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">You have</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var recipe in Model)
+                    {
+                        <tr>
+                            <td><a asp-controller="Recipes" asp-action="Details" asp-route-id="@recipe.RecipeId">@recipe.Title</a></td>
+                            <td>@recipe.AuthorName</td>
+                            <td>@(recipe.TotalMinutes > 0 ? recipe.TotalMinutes + " min" : "Not specified")</td>
+                            <td><span class="chip chipp--@(recipe.HaveCount == recipe.IngredientCount ? "ok": "none")">@recipe.HaveCount / @recipe.IngredientCount</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <a asp-controller="Recipes" asp-action="Index" class="back-link">My recipes</a>
+</div>

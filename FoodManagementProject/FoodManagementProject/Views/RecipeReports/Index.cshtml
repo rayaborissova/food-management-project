@@ -1,0 +1,70 @@
+﻿@model List<FoodManagementProject.Models.RecipeReport>
+
+@functions {
+    //what the reporter sees for each status
+    string StatusText(RecipeReport report) => report.ReportStatus switch
+    {
+        RecipeReportStatuses.Open => "Waiting for a moderator",
+        RecipeReportStatuses.Dismissed => "Dismissed",
+        RecipeReportStatuses.Unpublished => "Recipe unpublished",
+        _ => report.ReportStatus
+    };
+}
+
+@{
+    ViewData["Title"] = "My recipe reports";
+}
+
+<div class="page page--wide">
+    <h1 class="page__title">My recipe reports</h1>
+
+    @if (TempData["RecipeReportMessage"] is string message)
+    {
+        <p role="status">@message</p>
+    }
+
+    <p class="page__lead">Reports you sent about other people's public recipes</p>
+
+    @if (!Model.Any())
+    {
+        <p class="empty-state">You haven't sent any reports yet.</p>
+    } else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Recipe</th>
+                        <th scope="col">Reason</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Note from the team</th>
+                        <th scope="col">Sent</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var report in Model)
+                    {
+                        <tr>
+                            <td>@report.Recipe.Title</td>
+                            <td>@RecipeReportReasons.Label(report.Reason)</td>
+                            <td><span class="status status--@report.ReportStatus">@StatusText(report)</span></td>
+                            <td>@(report.ReviewNote)</td>
+                            <td>@report.DateCreated.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (report.ReportStatus == RecipeReportStatuses.Open)
+                                {
+                                    <form asp-controller="RecipeReports" asp-action="Cancel" asp-route-id="@report.ReportId" method="post" class="inline-form">
+                                        <button type="submit" class="btn btn--outline btn--sm">Withdraw</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <a asp-controller="Recipes" asp-action="Index" class="back-link">My recipes</a>
+</div>

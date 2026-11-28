@@ -27,6 +27,7 @@ public partial class FoodManagementDbContext : DbContext
     // recipe functionality
     public virtual DbSet<Recipe> Recipes { get; set; }
     public virtual DbSet<RecipeIngredient> RecipeIngredients { get; set; }
+    public virtual DbSet<RecipeReport> RecipeReports { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -250,5 +251,27 @@ public partial class FoodManagementDbContext : DbContext
             entity.HasOne(e => e.Ingredient).WithMany().HasForeignKey(e => e.IngredientId);
             entity.HasOne(e => e.Unit).WithMany().HasForeignKey(e => e.UnitId);
         });
+
+        //mapping to the recipe reports
+        modelBuilder.Entity<RecipeReport>(entity =>
+        {
+            entity.ToTable("recipe_report");
+            entity.HasKey(e => e.ReportId);
+            entity.Property(e => e.ReportId).HasColumnName("report_id");
+            entity.Property(e => e.RecipeId).HasColumnName("recipe_id");
+            entity.Property(e => e.ReportedBy).HasColumnName("reported_by");
+            entity.Property(e => e.Reason).HasColumnName("reason");
+            entity.Property(e => e.Note).HasColumnName("note");
+            entity.Property(e => e.ReportStatus).HasColumnName("report_status");
+            entity.Property(e => e.DateCreated).HasColumnName("date_created").HasColumnType("timestamp without time zone");
+            entity.Property(e => e.ReviewedBy).HasColumnName("reviewed_by");
+            entity.Property(e => e.DateReviewed).HasColumnName("date_reviewed").HasColumnType("timestamp without time zone");
+            entity.Property(e => e.ReviewNote).HasColumnName("review_note");
+            entity.HasOne(e => e.Recipe).WithMany().HasForeignKey(e => e.RecipeId);
+            entity.HasOne(e => e.Reporter).WithMany().HasForeignKey(e => e.ReportedBy);
+            entity.HasOne(e => e.Reviewer).WithMany().HasForeignKey(e => e.ReviewedBy);
+        });
+
+
     }
 }
