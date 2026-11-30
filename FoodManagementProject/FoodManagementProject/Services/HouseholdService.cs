@@ -39,6 +39,8 @@ namespace FoodManagementProject.Services
             membership.HouseholdRole = "owner";
             membership.DateJoined = Now;
 
+            await _context.SaveChangesAsync();
+
             if (successor != null && wasOwner)
             {
                 successor.HouseholdRole = "owner";

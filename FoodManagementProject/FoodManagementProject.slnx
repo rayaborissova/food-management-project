@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="FoodManagementProject.Tests/FoodManagementProject.Tests.csproj" Id="58b76f9c-8e5d-471b-b3b1-dec1d3a2ee10" />
   <Project Path="FoodManagementProject/FoodManagementProject.csproj" />
 </Solution>

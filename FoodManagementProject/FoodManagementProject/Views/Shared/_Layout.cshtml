@@ -21,7 +21,7 @@
         @if (User.Identity?.IsAuthenticated == true) //display it only if the user logged in
         {
             <nav class="sidebar" aria-label="Main">
-                <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">FreshY</a>
 
                 @if (User.IsInRole(AppRoles.Regular))
                 {
@@ -58,7 +58,7 @@
             <header class="topbar@(User.Identity?.IsAuthenticated == true ? "" : " topbar--guest")">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a class="topbar__brand" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                    <a class="topbar__brand" asp-area="" asp-controller="Home" asp-action="Index">FreshY</a>
                     <a class="topbar__profile @(controller == "Profile" ? "is-active" : "")" asp-controller="Profile" asp-action="Index"><i class="ti ti-user" aria-hidden="true"></i><span class="visually-hidden">Profile</span></a>
                 }
             </header>

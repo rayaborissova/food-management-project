@@ -49,6 +49,7 @@ namespace FoodManagementProject.Controllers
                 DateUpdated = r.DateUpdated
             }).ToListAsync();
 
+            recipes = recipes.OrderByDescending(r => (double)r.HaveCount / Math.Max(1, r.IngredientCount)).ThenByDescending(r => r.DateUpdated).ToList();
             return View(recipes);
         }
 
@@ -377,7 +378,7 @@ namespace FoodManagementProject.Controllers
             }).ToListAsync();
 
             // ordered by the share of ingredients the household has
-            recipes = recipes.OrderByDescending(r => (double)r.HaveCount / Math.Max(1, r.IngredientCount)).ThenBy(r => r.DateUpdated).ToList();
+            recipes = recipes.OrderByDescending(r => (double)r.HaveCount / Math.Max(1, r.IngredientCount)).ThenByDescending(r => r.DateUpdated).ToList();
 
             ViewData["Search"] = search;
             return View(recipes);
