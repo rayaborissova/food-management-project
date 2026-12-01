@@ -23,6 +23,11 @@
         <p role="status">@message</p>
     }
 
+    @if (TempData["RecipeReportError"] is string error)
+    {
+        <p class="form-errors" role="alert">@error</p>
+    }
+
     <p class="page__lead">Reports you sent about other people's public recipes</p>
 
     @if (!Model.Any())

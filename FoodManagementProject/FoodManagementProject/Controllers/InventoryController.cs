@@ -16,6 +16,7 @@ public class InventoryController : HouseholdControllerBase
     }
 
     // get inventory
+    [HttpGet]
     public async Task<IActionResult> Index()
     {
         // retrieving the household's batches, including the ingredient, category, and unit
@@ -35,6 +36,7 @@ public class InventoryController : HouseholdControllerBase
     }
 
     // this method will help load the ingredients into the searchable checklist
+    [HttpGet]
     public async Task<IActionResult> Add(string? search)
     {
         var ingredients = _context.Ingredients.Include(i => i.Category).AsQueryable(); // we want the category also to be visible
@@ -73,7 +75,7 @@ public class InventoryController : HouseholdControllerBase
         var ingredients = await _context.Ingredients.Where(i => selectedIds.Contains(i.IngredientId))
             .OrderBy(i => i.IngredientName).ToListAsync();
 
-        // checks if all ingrediends are available, returns an error if something is missing
+        // checks if all ingredients are available, returns an error if something is missing
         if (ingredients.Count != selectedIds.Length)
         {
             return BadRequest("One or more ingredients no longer exist.");
@@ -103,27 +105,23 @@ public class InventoryController : HouseholdControllerBase
             return RedirectToAction(nameof(Add));
         }
 
-        //extracting the IDs from each submitted item, without repetitions and putting them into an array
         var ingredientIds = model.Items.Select(item => item.IngredientId).Distinct().ToArray();
 
-        //retrieving the ingredients by the IDs submitted 
         var ingredients = await _context.Ingredients.Where(i => ingredientIds.Contains(i.IngredientId)).ToDictionaryAsync(i => i.IngredientId);
 
-        //reloading the units
         model.AvailableUnits = await _context.Units.OrderBy(u => u.UnitName).ToListAsync();
 
-        // comparing the number of unique IDs with the number of items
         if (ingredientIds.Length != model.Items.Count)
         {
-            // if different, an ingridient was submitted more than once; a general form error is displayed
             ModelState.AddModelError("", "An ingredient was submitted more than once.");
         }
 
+        // VALIDATION LOOP 
+        // repeated in the edit action adn the shopping list; these rules should be in a separate file for future development
         for (int i = 0; i < model.Items.Count; i++)
         {
             var item = model.Items[i];
 
-            // if the ID is not found, a general error is displayed
             if (!ingredients.TryGetValue(item.IngredientId, out var ingredient))
             {
                 ModelState.AddModelError("", "A selected ingredient no longer exists.");
@@ -153,12 +151,11 @@ public class InventoryController : HouseholdControllerBase
 
             if (item.UnitId.HasValue)
             {
-                //finding the the database unit with the submitted ID
                 var unit = model.AvailableUnits.FirstOrDefault(u => u.UnitId == item.UnitId.Value);
 
                 if (unit == null)
                 {
-                    ModelState.AddModelError($"Items[{i}].UnitId", $"Choose a valid unit for {item.IngredientName}");
+                    ModelState.AddModelError($"Items[{i}].UnitId", $"Choose a valid unit for {item.IngredientName}.");
                 }
                 else if (unit.Abbreviation == "pc" && item.Quantity.HasValue && item.Quantity.Value % 0.25m != 0)
                 {
@@ -175,7 +172,7 @@ public class InventoryController : HouseholdControllerBase
 
         var dateAdded = DateTime.UtcNow;
 
-        // creating a new entry per submitted review item; assigning householdid to be the test one; later to be changed
+        // creating a new entry per submitted review item; assigning the user household
         var batches = model.Items.Select(item => new InventoryBatch
         {
             IngredientId = item.IngredientId,
@@ -186,17 +183,15 @@ public class InventoryController : HouseholdControllerBase
             DateAdded = dateAdded
         }).ToList();
 
-        // inserting into the database
         _context.InventoryBatches.AddRange(batches);
         await _context.SaveChangesAsync();
 
-        // adding a success message for the inventory index view
-        TempData["InventorySuccess"] = $"{batches.Count} ingredient batches added to inventory.";
+        TempData["InventorySuccess"] = $"{batches.Count} ingredient {(batches.Count == 1 ? "batch" : "batches")} added to inventory.";
 
         return RedirectToAction(nameof(Index));
     }
 
-    // opening the edit form for a batch in the test household
+    // opening the edit form for a batch in the user's household
     [HttpGet]
     public async Task<IActionResult> Edit(int? ingredientbatchid)
     {
@@ -205,10 +200,8 @@ public class InventoryController : HouseholdControllerBase
             return NotFound();
         }
 
-        // finding the batchin the test household
         var batch = await _context.InventoryBatches.Include(b => b.Ingredient).FirstOrDefaultAsync(b => b.IngredientBatchId == ingredientbatchid && b.HouseholdId == HouseholdId);
 
-        // if no batch exists, return not found
         if (batch == null)
         {
             return NotFound();
@@ -240,7 +233,6 @@ public class InventoryController : HouseholdControllerBase
             return NotFound();
         }
 
-        // retrieving the existing information from the test household
         var batch = await _context.InventoryBatches.Include(b => b.Ingredient).FirstOrDefaultAsync(b => b.IngredientBatchId == ingredientbatchid && b.HouseholdId == HouseholdId);
 
         if (batch == null)
@@ -254,13 +246,11 @@ public class InventoryController : HouseholdControllerBase
         // reloading the dropdown if validation fails
         model.AvailableUnits = await _context.Units.OrderBy(u => u.UnitName).ToListAsync();
 
-        // quantity needs to be above 0
         if (model.Quantity.HasValue && model.Quantity.Value <= 0)
         {
             ModelState.AddModelError(nameof(model.Quantity), "Quantity must be greater than zero.");
         }
 
-        // quantity above the requirement, an error is displayed
         if (model.Quantity.HasValue && (model.Quantity.Value > 99999999.99m || decimal.Round(model.Quantity.Value, 2) != model.Quantity.Value))
         {
             ModelState.AddModelError(nameof(model.Quantity), "Use at most two decimal places and a quantity no greater than 99,999,999.99.");
@@ -272,10 +262,8 @@ public class InventoryController : HouseholdControllerBase
             ModelState.AddModelError(nameof(model.Quantity), "Enter both quantity and unit, or leave both empty.");
         }
 
-        // vaidating the selected unit if entered
         if (model.UnitId.HasValue)
         {
-            // finding the unit by Id
             var unit = model.AvailableUnits.FirstOrDefault(u => u.UnitId == model.UnitId.Value);
             if (unit == null)
             {
@@ -283,23 +271,20 @@ public class InventoryController : HouseholdControllerBase
             }
             else if (unit.Abbreviation == "pc" && model.Quantity.HasValue && model.Quantity.Value % 0.25m != 0)
             {
-                // quantities for pieces have a 0.25 increment rule (for now)
+                // quantities for pieces have a 0.25 increment rule (for now at least, logic to be changed in the future development)
                 ModelState.AddModelError(nameof(model.Quantity), "Use increments of 0.25 pieces.");
             }
         }
 
-        // if validation fails, the page is loaded again with the errors
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        //changing these properties to match what was writen by the user
         batch.Quantity = model.Quantity;
         batch.UnitId = model.UnitId;
         batch.ExpirationDate = model.ExpirationDate;
 
-        // saving the changes and redirecting after a successful edit
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
@@ -313,16 +298,15 @@ public class InventoryController : HouseholdControllerBase
             return NotFound();
         }
 
-        // finding the batch in the test household and loading the ingredient and unit info
+        // finding the batch in the user's household and loading the ingredient and unit info
         var batch = await _context.InventoryBatches.Include(b => b.Ingredient).Include(b => b.Unit)
-            .FirstOrDefaultAsync(b => b.IngredientBatchId == ingredientbatchid.Value && b.HouseholdId == HouseholdId);
+            .FirstOrDefaultAsync(b => b.IngredientBatchId == ingredientbatchid.Value && b.HouseholdId == HouseholdId); // prevents if someone is changing the ID in the url
 
         if (batch == null)
         {
             return NotFound();
         }
 
-        // displaying the view with the delete details
         return View(batch);
     }
 
@@ -338,15 +322,13 @@ public class InventoryController : HouseholdControllerBase
             return NotFound();
         }
 
-        // checking the batch and household again
-        var batch = await _context.InventoryBatches.FirstOrDefaultAsync(b => b.IngredientBatchId == ingredientbatchid.Value && b.HouseholdId == HouseholdId);
+        var batch = await _context.InventoryBatches.FirstOrDefaultAsync(b => b.IngredientBatchId == ingredientbatchid.Value && b.HouseholdId == HouseholdId); // prevents if someone is changing the ID in the url
         if (batch == null)
         {
             return NotFound();
         }
 
         _context.InventoryBatches.Remove(batch);
-        //executing the deletion
         await _context.SaveChangesAsync();
 
         return RedirectToAction(nameof(Index));
@@ -365,8 +347,10 @@ public class InventoryController : HouseholdControllerBase
         var ids = ingredientIds.Distinct().ToArray();
 
         // only the ingredients that really are in the household's inventory
-        var inInventory = await _context.InventoryBatches.Where(b => b.HouseholdId == HouseholdId && ids.Contains(b.IngredientId)).Select(b => b.IngredientId).Distinct().ToListAsync();
+        var inInventory = await _context.InventoryBatches.Where(b => b.HouseholdId == HouseholdId && ids.Contains(b.IngredientId)) // prevents if someone is changing the ID in the url
+            .Select(b => b.IngredientId).Distinct().ToListAsync();
 
+        // as the shopping list keeps one active row per ingredient, duplicate inputs are skipped
         var alreadyListed = await _context.ShoppingListItems.Where(i => i.HouseholdId == HouseholdId && !i.IsPurchased && ids.Contains(i.IngredientId)).Select(i => i.IngredientId).ToListAsync();
 
         var toAdd = inInventory.Except(alreadyListed).ToList();
@@ -383,7 +367,15 @@ public class InventoryController : HouseholdControllerBase
 
         await _context.SaveChangesAsync();
 
-        TempData["InventoryMessage"] = $"{toAdd.Count} added to the shopping list. {inInventory.Count - toAdd.Count} were already on it.";
+        var skipped = inInventory.Count - toAdd.Count;
+        var message = $"{toAdd.Count} {(toAdd.Count == 1 ? "ingredient" : "ingredients")} added to the shopping list.";
+
+        if (skipped > 0)
+        {
+            message += $" {skipped} {(skipped == 1 ? "was" : "were")} already on it.";
+        }
+
+        TempData["InventoryMessage"] = message;
         return RedirectToAction(nameof(Index));
     }
 
@@ -399,9 +391,9 @@ public class InventoryController : HouseholdControllerBase
 
         var ids = ingredientIds.Distinct().ToArray();
 
-        var removed = await _context.InventoryBatches.Where(b => b.HouseholdId == HouseholdId && ids.Contains(b.IngredientId)).ExecuteDeleteAsync();
+        var removed = await _context.InventoryBatches.Where(b => b.HouseholdId == HouseholdId && ids.Contains(b.IngredientId)).ExecuteDeleteAsync(); // removes all batches of a selected ingredient directly in the database
 
-        TempData["InventoryMessage"] = $"{removed} batches removed from the inventory";
+        TempData["InventoryMessage"] = $"{removed} {(removed == 1 ? "batch" : "batches")} removed from the inventory.";
         return RedirectToAction(nameof(Index));
     }
 }

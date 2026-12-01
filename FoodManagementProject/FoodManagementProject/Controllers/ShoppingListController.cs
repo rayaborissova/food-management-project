@@ -15,11 +15,11 @@ public class ShoppingListController : HouseholdControllerBase
         _context = context;
     }
 
+    // for writing amounts like "200 ml" in the messages that compare what the user wanted with whats already on the list
     private static string Amount(decimal? quantity, Unit? unit)
     {
         return quantity.HasValue ? $"{quantity.Value:0.##} {unit?.UnitName}".Trim() : "no amount";
     }
-
 
     // GET: SHOPPINGLISTITEMS
     [HttpGet]
@@ -73,7 +73,7 @@ public class ShoppingListController : HouseholdControllerBase
 
         if (ingredients.Count != ingredientIds.Length)
         {
-            return BadRequest("One or more selected ingredients could not be found");
+            return BadRequest("One or more selected ingredients could not be found.");
         }
 
         var model = new ShoppingListReviewViewModel
@@ -106,7 +106,7 @@ public class ShoppingListController : HouseholdControllerBase
 
         if (ingredientIds.Length != model.Items.Count)
         {
-            ModelState.AddModelError("", "An ingredient was submitted more than once");
+            ModelState.AddModelError("", "An ingredient was submitted more than once.");
         }
 
         for (int i = 0; i < model.Items.Count; i++)
@@ -114,7 +114,7 @@ public class ShoppingListController : HouseholdControllerBase
             var item = model.Items[i];
             if (!ingredients.TryGetValue(item.IngredientId, out var ingredient))
             {
-                ModelState.AddModelError("", "A selected ingredient no longer exists");
+                ModelState.AddModelError("", "A selected ingredient no longer exists.");
                 continue;
             }
 
@@ -124,18 +124,18 @@ public class ShoppingListController : HouseholdControllerBase
             {
                 if (item.Quantity.Value <= 0)
                 {
-                    ModelState.AddModelError($"Items[{i}].Quantity", "Quantity must be greater than zero");
+                    ModelState.AddModelError($"Items[{i}].Quantity", $"Quantity for {(item.IngredientName)} must be greater than zero.");
                 }
 
                 if (item.Quantity.Value > 99999999.99m || decimal.Round(item.Quantity.Value, 2) != item.Quantity.Value)
                 {
-                    ModelState.AddModelError($"Items[{i}].Quantity", "Use at most two decimal places and a quantity no greater than 99999999.99");
+                    ModelState.AddModelError($"Items[{i}].Quantity", $"For {(item.IngredientName)}, use at most two decimal places and a quantity no greater than 99,999,999.99.");
                 }
             }
 
             if (item.Quantity.HasValue != item.UnitId.HasValue)
             {
-                ModelState.AddModelError($"Items[{i}].Quantity", "Enter both quantity and unit, or leave both empty");
+                ModelState.AddModelError($"Items[{i}].Quantity", $"For {(item.IngredientName)}, enter both quantity and unit, or leave both empty.");
             }
             if (item.UnitId.HasValue)
             {
@@ -145,9 +145,9 @@ public class ShoppingListController : HouseholdControllerBase
                 {
                     ModelState.AddModelError($"Items[{i}].UnitId", "Choose a valid unit.");
                 }
-                else if (unit.Abbreviation == "pc" && item.Quantity.HasValue && item.Quantity.Value % 0.25m != 0)
-                { //TO BE CHANGED
-                    ModelState.AddModelError($"Items[{i}].Quantity", "Use increments of 0.25 pieces");
+                else if (unit.Abbreviation == "pc" && item.Quantity.HasValue && item.Quantity.Value % 0.25m != 0) // to be changed in future development
+                {
+                    ModelState.AddModelError($"Items[{i}].Quantity", $"Use increments of 0.25 pieces for {item.IngredientName}.");
                 }
             }
 
@@ -158,12 +158,13 @@ public class ShoppingListController : HouseholdControllerBase
             return View("Review", model);
         }
 
+        // rule: a missing amount is filled in, an existing amount doesn't get overwritten, difference is reported in a message
         var listed = (await _context.ShoppingListItems.Include(i => i.Unit).Where(i => i.HouseholdId == HouseholdId && !i.IsPurchased && ingredientIds.Contains(i.IngredientId)).ToListAsync())
-            .GroupBy(i => i.IngredientId).ToDictionary(g => g.Key, g => g.First());
+            .GroupBy(i => i.IngredientId).ToDictionary(g => g.Key, g => g.First()); // the database doesn't stop duplicates, avoids a crash if a duplicate exists
 
         var units = model.AvailableUnits.ToDictionary(u => u.UnitId);
 
-        var dateAdded = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
+        var dateAdded = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified); // EF knows this column is "timestamp without timezone", only accepts a date with no timezone label
         var added = 0;
         var filled = 0;
         var differences = new List<string>();
@@ -202,8 +203,8 @@ public class ShoppingListController : HouseholdControllerBase
 
         var parts = new List<string>();
 
-        if (added > 0) parts.Add($"{added} items added.");
-        if (filled > 0) parts.Add($"{filled} listed without an amount now has the amount you entered.");
+        if (added > 0) parts.Add($"{added} {(added == 1 ? "item" : "items")} added.");
+        if (filled > 0) parts.Add($"{filled} {(filled == 1 ? "item" : "items")} already on the list now {(filled == 1 ? "has" : "have")} the amount you entered.");
         if (differences.Count > 0) parts.Add("Already on your list with a different amount: " + string.Join("; ", differences) + ". Edit them below if needed.");
 
         TempData["ShoppingListSuccess"] = parts.Count > 0 ? string.Join(" ", parts) : "Everything was already on your shopping list.";
@@ -239,7 +240,6 @@ public class ShoppingListController : HouseholdControllerBase
         return View(model);
     }
 
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? id, ShoppingListEditViewModel model)
@@ -263,12 +263,12 @@ public class ShoppingListController : HouseholdControllerBase
         {
             if (model.Quantity.Value <= 0)
             {
-                ModelState.AddModelError(nameof(model.Quantity), "Quantity must be greater than zero");
+                ModelState.AddModelError(nameof(model.Quantity), "Quantity must be greater than zero.");
             }
 
             if (model.Quantity.Value > 99999999.99m || decimal.Round(model.Quantity.Value, 2) != model.Quantity.Value)
             {
-                ModelState.AddModelError(nameof(model.Quantity), "Use at most two decimal places and a quantity no greater than 99999999.99");
+                ModelState.AddModelError(nameof(model.Quantity), "Use at most two decimal places and a quantity no greater than 99,999,999.99.");
             }
         }
 
@@ -285,9 +285,9 @@ public class ShoppingListController : HouseholdControllerBase
             {
                 ModelState.AddModelError(nameof(model.UnitId), "Choose a valid unit.");
             }
-            else if (unit.Abbreviation == "pc" && model.Quantity.HasValue && model.Quantity.Value % 0.25m != 0) //TO BE CHANGED
+            else if (unit.Abbreviation == "pc" && model.Quantity.HasValue && model.Quantity.Value % 0.25m != 0)
             {
-                ModelState.AddModelError(nameof(model.Quantity), "Use increments of 0.25 pieces");
+                ModelState.AddModelError(nameof(model.Quantity), "Use increments of 0.25 pieces.");
             }
         }
 
@@ -301,11 +301,12 @@ public class ShoppingListController : HouseholdControllerBase
 
         await _context.SaveChangesAsync();
 
-        TempData["ShoppingListEditSuccess"] = "Shopping list item updated";
+        TempData["ShoppingListEditSuccess"] = "Shopping list item updated.";
 
         return RedirectToAction(nameof(Index));
     }
 
+    // a quick way to add to fridge using the list's amounts; EditPurchase and SavePurchase are for changing amounts or editing expiry dates first
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddAsListed(int[] purchasedItemIds)
@@ -318,14 +319,14 @@ public class ShoppingListController : HouseholdControllerBase
         var itemIds = purchasedItemIds.Distinct().ToArray();
 
         var items = await _context.ShoppingListItems.Where(item => itemIds
-        .Contains(item.ShoppingListItemId) && item.HouseholdId == HouseholdId && !item.IsPurchased).ToListAsync(); //TO BE CHANGED
+        .Contains(item.ShoppingListItemId) && item.HouseholdId == HouseholdId && !item.IsPurchased).ToListAsync();
 
         if (items.Count != itemIds.Length)
         {
             return BadRequest("One or more selected entries are no longer available. Return to the shopping list and refresh.");
         }
 
-        var dateAdded = DateTime.UtcNow;
+        var dateAdded = DateTime.UtcNow; // this is mapped with a utc date
 
         foreach (var item in items)
         {
@@ -341,13 +342,13 @@ public class ShoppingListController : HouseholdControllerBase
 
             _context.InventoryBatches.Add(batch);
 
-            //marking as completed, no longer to be displaye
+            //marking as completed, no longer to be displayed; instead of deleting them, possible foundation for implementing history of purchases in the future
             item.IsPurchased = true;
         }
 
         await _context.SaveChangesAsync();
 
-        TempData["InventoryPurchaseSuccess"] = $"{items.Count} purchased items added to inventory.";
+        TempData["InventoryPurchaseSuccess"] = $"{items.Count} purchased {(items.Count == 1 ? "item" : "items")} added to inventory.";
 
         return RedirectToAction("Index", "Inventory");
     }
@@ -406,7 +407,7 @@ public class ShoppingListController : HouseholdControllerBase
         }
 
         var entries = await _context.ShoppingListItems.Include(e => e.Ingredient).Where(e => itemIds.
-        Contains(e.ShoppingListItemId) && e.HouseholdId == HouseholdId && !e.IsPurchased).ToDictionaryAsync(e => e.ShoppingListItemId);
+        Contains(e.ShoppingListItemId) && e.HouseholdId == HouseholdId && !e.IsPurchased).ToDictionaryAsync(e => e.ShoppingListItemId); // bought items can't be edited or removed from the list
 
         if (entries.Count != itemIds.Length)
         {
@@ -430,7 +431,7 @@ public class ShoppingListController : HouseholdControllerBase
                 }
                 if (row.Quantity.Value > 99999999.99m || decimal.Round(row.Quantity.Value, 2) != row.Quantity.Value)
                 {
-                    ModelState.AddModelError($"Items[{i}].Quantity", "Use at most two decimal places and a quantity no greater than 99999999.99");
+                    ModelState.AddModelError($"Items[{i}].Quantity", "Use at most two decimal places and a quantity no greater than 99,999,999.99.");
                 }
 
             }
@@ -447,9 +448,9 @@ public class ShoppingListController : HouseholdControllerBase
                 {
                     ModelState.AddModelError($"Items[{i}].UnitId", "Choose a valid unit.");
                 }
-                else if (unit.Abbreviation == "pc" && row.Quantity.HasValue && row.Quantity.Value % 0.25m != 0) //TO BE CHANGED
+                else if (unit.Abbreviation == "pc" && row.Quantity.HasValue && row.Quantity.Value % 0.25m != 0) // to be changed in future development
                 {
-                    ModelState.AddModelError($"Items[{i}].Quantity", "Use increments of 0.25 pieces");
+                    ModelState.AddModelError($"Items[{i}].Quantity", "Use increments of 0.25 pieces.");
                 }
             }
 
@@ -460,7 +461,7 @@ public class ShoppingListController : HouseholdControllerBase
             return View("EditPurchase", model);
         }
 
-        var dateAdded = DateTime.UtcNow;
+        var dateAdded = DateTime.UtcNow; // this is mapped with a utc date
 
         foreach (var row in model.Items)
         {
@@ -484,7 +485,7 @@ public class ShoppingListController : HouseholdControllerBase
 
         await _context.SaveChangesAsync();
 
-        TempData["InventoryPurchaseSuccess"] = $"{model.Items.Count} purchased items added to inventory.";
+        TempData["InventoryPurchaseSuccess"] = $"{model.Items.Count} purchased {(model.Items.Count == 1 ? "item" : "items")} added to inventory.";
 
         return RedirectToAction("Index", "Inventory");
     }

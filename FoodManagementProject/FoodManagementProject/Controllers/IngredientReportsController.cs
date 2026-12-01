@@ -6,10 +6,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodManagementProject.Controllers
 {
+    // a user reports, a moderator either dismisses or forwards, and the admin fixes the ingredient and closes the report
     [Authorize(Roles = AppRoles.Regular)]
     public class IngredientReportsController : Controller
     {
-        private const int MaxActivePerUser = 20;
+        private const int MaxActivePerUser = 20; // open and forwarded reports count as active
 
         private readonly FoodManagementDbContext _context;
 
@@ -58,9 +59,10 @@ namespace FoodManagementProject.Controllers
         {
             var userId = CurrentUserId;
 
+            // only one active report is permissible to avoid spam
             if (await _context.IngredientReports.AnyAsync(r => r.IngredientId == ingredientId && r.ReportedBy == userId && (r.ReportStatus == ReportStatuses.Open || r.ReportStatus == ReportStatuses.Forwarded)))
             {
-                TempData["ReportMessage"] = "You already have an active report on this ingredient.";
+                TempData["ReportError"] = "You already have an active report on this ingredient.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -85,10 +87,15 @@ namespace FoodManagementProject.Controllers
                 ModelState.AddModelError(nameof(form.Reason), "Choose a reason.");
             }
 
-            // if a note is needed so the moderator knows what to check, wrong category can use the suggested category instead
+            // every reason needs a note so the moderator knows what to check; wrong category can use the suggested category instead
             if (form.Reason != ReportReasons.WrongCategory && note == null)
             {
                 ModelState.AddModelError(nameof(form.Note), "Add a short note so the moderator knows what to check.");
+            }
+
+            if (form.Reason == ReportReasons.WrongCategory && note == null && form.SuggestedCategoryId == null)
+            {
+                ModelState.AddModelError(nameof(form.SuggestedCategoryId), "Choose the correct category or add a note.");
             }
 
             if (form.SuggestedCategoryId != null && !await _context.Categories.AnyAsync(c => c.CategoryId == form.SuggestedCategoryId))
@@ -101,6 +108,7 @@ namespace FoodManagementProject.Controllers
                 return NotFound();
             }
 
+            // a second tab or a double click can create duplicates, additional check
             if (await _context.IngredientReports.AnyAsync(r => r.IngredientId == form.IngredientId && r.ReportedBy == userId && (r.ReportStatus == ReportStatuses.Open || r.ReportStatus == ReportStatuses.Forwarded)))
             {
                 ModelState.AddModelError("", "You already have an active report on this ingredient.");
@@ -143,9 +151,10 @@ namespace FoodManagementProject.Controllers
         {
             var userId = CurrentUserId;
 
+            // only open reports can be withdrawn as once a moderator forwards the report, it has already been passed, and the admin is ahndling it
             var removed = await _context.IngredientReports.Where(r => r.ReportId == id && r.ReportedBy == userId && r.ReportStatus == ReportStatuses.Open).ExecuteDeleteAsync();
 
-            TempData["ReportMessage"] = removed > 0 ? "Report withdrawn." : "That report can no longer be withdrawn.";
+            TempData[removed > 0 ? "ReportMessage" : "ReportError"] = removed > 0 ? "Report withdrawn." : "That report can no longer be withdrawn.";
             return RedirectToAction(nameof(Index));
         }
     }

@@ -2,6 +2,7 @@
 
 namespace FoodManagementProject.Services
 {
+    // turns raw batches into one row per ingredient with status, text, and sort values
     public static class InventoryViewBuilder
     {
         public const int ExpiringSoonDays = 3; // a batch expiring within this many days is considered "soon"
@@ -9,7 +10,7 @@ namespace FoodManagementProject.Services
 
         public static InventoryIndexViewModel Build(IEnumerable<InventoryBatch> batches, DateOnly today)
         {
-            var groups = batches.GroupBy(b => b.IngredientId).Select(g => BuildGroup(g.ToList(), today)).OrderBy(g => g.SortDays).ThenBy(g => g.IngredientName).ToList();
+            var groups = batches.GroupBy(b => b.IngredientId).Select(g => BuildGroup(g.ToList(), today)).OrderBy(g => g.SortDays).ThenBy(g => g.IngredientName).ToList(); // soonest expiring first, use food before it goes to waste
 
             var tabs = groups.GroupBy(g => g.CategoryId).Select(g => new InventoryCategoryTab { Id = g.Key, Name = g.First().CategoryName, Count = g.Count() }).OrderBy(t => t.Name).ToList();
 
@@ -48,7 +49,8 @@ namespace FoodManagementProject.Services
             if (batches.Count == 1)
             {
                 amountText = first.Quantity.HasValue ? QuantityTextFor(first.Quantity, first.Unit) : string.Empty;
-            } else if (batches.All(b => b.Quantity.HasValue && b.UnitId.HasValue && b.UnitId == first.UnitId)) 
+            }
+            else if (batches.All(b => b.Quantity.HasValue && b.UnitId.HasValue && b.UnitId == first.UnitId)) // this version doesn't have unit conversion, left for future work
             {
                 amountText = $"{batches.Sum(b => b.Quantity!.Value):0.##} {first.Unit?.Abbreviation} total";
             }
@@ -61,7 +63,6 @@ namespace FoodManagementProject.Services
             {
                 IngredientId = first.IngredientId,
                 IngredientName = name,
-                Initial = name.Length > 0 ? char.ToUpperInvariant(name[0]).ToString() : "?",
                 CategoryId = first.Ingredient.CategoryId,
                 CategoryName = categoryName,
                 MetaText = string.Join(" · ", new[] { categoryName, batchText, amountText }.Where(s => s.Length > 0)),
@@ -72,7 +73,6 @@ namespace FoodManagementProject.Services
             };
 
         }
-
 
         private static string StatusFor(DateOnly? date, DateOnly today)
         {
@@ -88,17 +88,17 @@ namespace FoodManagementProject.Services
         {
             if (date == null)
             {
-                return "No date";
+                return "No date.";
             }
             var days = date.Value.DayNumber - today.DayNumber;
             return days switch
             {
                 < -1 => $"Expired {-days} days ago.",
-                -1 => $"Expired yesterday.",
-                0 => $"Expires today.",
-                1 => $"Expires tomorrow.",
+                -1 => "Expired yesterday.",
+                0 => "Expires today.",
+                1 => "Expires tomorrow.",
                 <= 30 => $"Expires in {days} days.",
-                _ => $"Expires {date.Value:dd/MM/yyyy}"
+                _ => $"Expires {date.Value:dd/MM/yyyy}." // dates more than a month away are hard to read, displayed as a date instead
             };
         }
 
@@ -111,6 +111,5 @@ namespace FoodManagementProject.Services
             var amount = quantity.Value.ToString("0.##");
             return unit == null ? amount : $"{amount} {unit.Abbreviation}";
         }
-
     }
 }

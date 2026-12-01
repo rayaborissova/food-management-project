@@ -20,237 +20,237 @@ build_property.TargetFrameworkVersion = v10.0
 build_property.EntryPointFilePath = 
 build_property.RootNamespace = FoodManagementProject
 build_property.RootNamespace = FoodManagementProject
-build_property.ProjectDir = C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject\
+build_property.ProjectDir = C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 10.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject
+build_property.MSBuildProjectDirectory = C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Account/AccessDenied.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Account/AccessDenied.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxBY2Nlc3NEZW5pZWQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Account/ForgotPassword.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Account/ForgotPassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxGb3Jnb3RQYXNzd29yZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Account/ForgotPasswordConfirmation.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Account/ForgotPasswordConfirmation.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxGb3Jnb3RQYXNzd29yZENvbmZpcm1hdGlvbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Account/Login.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Account/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Account/Register.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Account/Register.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZWdpc3Rlci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Account/ResetPassword.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Account/ResetPassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZXNldFBhc3N3b3JkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Admin/Delete.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Admin/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Admin/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Admin/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Home/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Home/Privacy.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Household/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Household/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG91c2Vob2xkXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/IngredientReports/Create.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/IngredientReports/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5ncmVkaWVudFJlcG9ydHNcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/IngredientReports/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/IngredientReports/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5ncmVkaWVudFJlcG9ydHNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/IngredientRequests/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/IngredientRequests/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5ncmVkaWVudFJlcXVlc3RzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Ingredients/Create.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Ingredients/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5ncmVkaWVudHNcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Ingredients/Delete.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Ingredients/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5ncmVkaWVudHNcRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Ingredients/Details.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Ingredients/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5ncmVkaWVudHNcRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Ingredients/Edit.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Ingredients/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5ncmVkaWVudHNcRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Ingredients/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Ingredients/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5ncmVkaWVudHNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Inventory/Add.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Inventory/Add.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50b3J5XEFkZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Inventory/Delete.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Inventory/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50b3J5XERlbGV0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Inventory/Edit.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Inventory/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50b3J5XEVkaXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Inventory/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Inventory/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50b3J5XEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Inventory/Review.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Inventory/Review.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50b3J5XFJldmlldy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Moderation/History.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Moderation/History.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW9kZXJhdGlvblxIaXN0b3J5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Moderation/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Moderation/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW9kZXJhdGlvblxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Moderation/RecipeReportHistory.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Moderation/RecipeReportHistory.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW9kZXJhdGlvblxSZWNpcGVSZXBvcnRIaXN0b3J5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Moderation/RecipeReports.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Moderation/RecipeReports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW9kZXJhdGlvblxSZWNpcGVSZXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Moderation/ReportHistory.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Moderation/ReportHistory.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW9kZXJhdGlvblxSZXBvcnRIaXN0b3J5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Moderation/Reports.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Moderation/Reports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW9kZXJhdGlvblxSZXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Moderation/Review.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Moderation/Review.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW9kZXJhdGlvblxSZXZpZXcuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Moderation/ReviewRecipeReport.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Moderation/ReviewRecipeReport.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW9kZXJhdGlvblxSZXZpZXdSZWNpcGVSZXBvcnQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Moderation/ReviewReport.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Moderation/ReviewReport.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW9kZXJhdGlvblxSZXZpZXdSZXBvcnQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Profile/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Profile/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmlsZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/RecipeReports/Create.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/RecipeReports/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlUmVwb3J0c1xDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/RecipeReports/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/RecipeReports/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlUmVwb3J0c1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Recipes/Browse.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Recipes/Browse.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlc1xCcm93c2UuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Recipes/Delete.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Recipes/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlc1xEZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Recipes/Details.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Recipes/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlc1xEZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Recipes/Form.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Recipes/Form.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlc1xGb3JtLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Recipes/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Recipes/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjaXBlc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/ReportedIngredients/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/ReportedIngredients/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVwb3J0ZWRJbmdyZWRpZW50c1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/ReportedIngredients/Resolve.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/ReportedIngredients/Resolve.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVwb3J0ZWRJbmdyZWRpZW50c1xSZXNvbHZlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Shared/Dashboard.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Shared/Dashboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXERhc2hib2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Shared/Error.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Shared/_SummaryCard.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Shared/_SummaryCard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TdW1tYXJ5Q2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/ShoppingList/Add.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/ShoppingList/Add.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcHBpbmdMaXN0XEFkZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/ShoppingList/Delete.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/ShoppingList/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcHBpbmdMaXN0XERlbGV0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/ShoppingList/Edit.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/ShoppingList/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcHBpbmdMaXN0XEVkaXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/ShoppingList/EditPurchase.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/ShoppingList/EditPurchase.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcHBpbmdMaXN0XEVkaXRQdXJjaGFzZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/ShoppingList/Index.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/ShoppingList/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcHBpbmdMaXN0XEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/ShoppingList/Review.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/ShoppingList/Review.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcHBpbmdMaXN0XFJldmlldy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/_ViewImports.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/_ViewStart.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/rayab/source/repos/food-management-project/FoodManagementProject/FoodManagementProject/Views/Shared/_Layout.cshtml]
+[C:/Users/RayaBorissova/OneDrive - aubg.edu/Documents/SENIOR PROJECT/FoodManagementProject/FoodManagementProject/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-pk6goiee9d

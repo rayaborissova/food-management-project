@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace FoodManagementProject.Controllers
 {
-
+    // only admin can edit the ingredient catalogue
     [Authorize(Roles = AppRoles.Admin)]
     public class IngredientsController : Controller
     {
@@ -19,18 +19,20 @@ namespace FoodManagementProject.Controllers
             _context = context;
         }
 
-        // get ingredients
+        // catalogue list with the fuzzy search
+        [HttpGet]
         public async Task<IActionResult> Index(string? search)
         {
             var ingredients = _context.Ingredients.Include(i => i.Category).AsQueryable();
             if (!string.IsNullOrWhiteSpace(search))
             { //if search is not null or a white space
                 search = IngredientNormalizer.Normalize(search);
-                //fuzzy search using the postgres extention pg_trgm
+                //fuzzy search using the postgres extension pg_trgm
                 ingredients = ingredients.Where(i => i.IngredientNameNormalized.Contains(search) || EF.Functions.TrigramsSimilarity(i.IngredientNameNormalized, search) >= 0.17) // 0.17 was chosen based on the "chik" search, I wanted to output all chicken related ingredients
                     .OrderByDescending(i => EF.Functions.TrigramsSimilarity(i.IngredientNameNormalized, search));
                 //either contains exactly or by string similarity; ordered by the biggest string % match
-            } else
+            }
+            else
             {
                 ingredients = ingredients.OrderBy(i => i.IngredientName);
             }
@@ -40,6 +42,7 @@ namespace FoodManagementProject.Controllers
         }
 
         // GET: INGREDIENTS/Details/5
+        [HttpGet]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -57,6 +60,7 @@ namespace FoodManagementProject.Controllers
         }
 
         // GET: INGREDIENTS/Create
+        [HttpGet]
         public async Task<IActionResult> Create()
         {
             ViewBag.CategoryId = new SelectList(await _context.Categories.OrderBy(c => c.CategoryName).ToListAsync(), "CategoryId", "CategoryName");
@@ -66,12 +70,12 @@ namespace FoodManagementProject.Controllers
         // POST: INGREDIENTS/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("IngredientId,CategoryId,IngredientName,IngredientSource,Status")] Ingredient ingredient)
+        public async Task<IActionResult> Create([Bind("CategoryId,IngredientName,IngredientSource,Status")] Ingredient ingredient)
         {
-            // search form is derived from the name, not typed by hand
+            // the normalized name is derived from the name, not typed by hand
             ingredient.IngredientName = IngredientNormalizer.Clean(ingredient.IngredientName ?? string.Empty);
             ingredient.IngredientNameNormalized = IngredientNormalizer.Normalize(ingredient.IngredientName ?? string.Empty);
-            ModelState.Remove(nameof(Ingredient.IngredientNameNormalized));
+            ModelState.Remove(nameof(Ingredient.IngredientNameNormalized)); // filled in by the code, have to remove it as the form will fail validation for a field the user doesn't see
 
             // no two ingredients have the same name
             if (await _context.Ingredients.AnyAsync(i => i.IngredientNameNormalized == ingredient.IngredientNameNormalized))
@@ -91,6 +95,7 @@ namespace FoodManagementProject.Controllers
         }
 
         // GET: INGREDIENTS/Edit/5
+        [HttpGet]
         public async Task<IActionResult> Edit(int? id, string? returnUrl)
         {
             if (id == null)
@@ -119,7 +124,7 @@ namespace FoodManagementProject.Controllers
                 return NotFound();
             }
 
-            // search form is derived from the name, not typed by hand
+            // the normalized name is derived from the name, not typed by hand
             ingredient.IngredientName = IngredientNormalizer.Clean(ingredient.IngredientName ?? string.Empty);
             ingredient.IngredientNameNormalized = IngredientNormalizer.Normalize(ingredient.IngredientName ?? string.Empty);
             ModelState.Remove(nameof(Ingredient.IngredientNameNormalized));
@@ -152,7 +157,7 @@ namespace FoodManagementProject.Controllers
                 if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 {
                     TempData["ReportAdminMessage"] = "Ingredient saved. You can now close the report below.";
-                    return LocalRedirect(returnUrl);
+                    return LocalRedirect(returnUrl); // goes back so the admin can close the report
                 }
 
                 return RedirectToAction(nameof(Index));
@@ -164,6 +169,7 @@ namespace FoodManagementProject.Controllers
         }
 
         // GET: INGREDIENTS/Delete/5
+        [HttpGet]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -181,7 +187,7 @@ namespace FoodManagementProject.Controllers
             return View(ingredient);
         }
 
-        // if an ingredient is in someone's inventory or shopping list
+        // deleting an ingredient, action is blocked if used elsewhere
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int? id)
@@ -195,12 +201,11 @@ namespace FoodManagementProject.Controllers
                 {
                     await _context.SaveChangesAsync();
                 }
-                catch (DbUpdateException)
+                catch (DbUpdateException) // refuses the delete as the ingredient is used somewhere else
                 {
-                    TempData["IngredientError"] = "This ingredient is used in inventories or shopping lists and can't be deleted";
+                    TempData["IngredientError"] = "This ingredient is used elsewhere (inventories, shopping lists or recipes) and can't be deleted.";
                     return RedirectToAction(nameof(Index));
                 }
-
 
             }
             return RedirectToAction(nameof(Index));

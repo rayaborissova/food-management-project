@@ -24,6 +24,7 @@ namespace FoodManagementProject.Controllers
             _hasher = hasher;
         }
 
+        // the user id comes from the login cookie, nobody can edit another account
         private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
         private async Task<ProfilePageViewModel> BuildPageAsync(ProfileDetailsViewModels? details = null, ChangePasswordViewModel? password = null)
@@ -34,12 +35,12 @@ namespace FoodManagementProject.Controllers
             string? householdName = null;
             string? householdRole = null;
 
-            //only registered user have a household
+            //only regular users have a household
             if (user.UserRole == AppRoles.Regular)
             {
                 var membership = await _context.HouseholdMembers.AsNoTracking().Include(m => m.Household).FirstOrDefaultAsync(m => m.UserId == userId);
 
-                if( membership != null)
+                if (membership != null) // a personal household is shown as "Personal fridge" instead of its stored name
                 {
                     householdName = membership.Household.PersonalUserId != null ? "Personal fridge" : membership.Household.HouseholdName;
                     householdRole = membership.HouseholdRole;
@@ -57,7 +58,6 @@ namespace FoodManagementProject.Controllers
             };
         }
 
-
         private async Task RefreshSignInAsync(AppUser user)
         {
             var current = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -70,9 +70,15 @@ namespace FoodManagementProject.Controllers
             return View(await BuildPageAsync());
         }
 
+        [HttpGet]
+        public IActionResult UpdateDetails()
+        {
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateDetails([Bind(Prefix = "Details")] ProfileDetailsViewModels form)
+        public async Task<IActionResult> UpdateDetails([Bind(Prefix = "Details")] ProfileDetailsViewModels form) // the page model holds details and password
         {
             if (!ModelState.IsValid)
             {
@@ -83,6 +89,7 @@ namespace FoodManagementProject.Controllers
             var displayName = form.DisplayName.Trim();
             var email = form.Email.Trim().ToLowerInvariant();
 
+            // safety check after trimming
             if (displayName.Length == 0)
             {
                 ModelState.AddModelError("Details.DisplayName", "Enter a display name.");
@@ -126,13 +133,6 @@ namespace FoodManagementProject.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [HttpGet]
-        public IActionResult UpdateDetails()
-        {
-            return RedirectToAction(nameof(Index));
-        }
-
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword([Bind(Prefix = "Password")] ChangePasswordViewModel form)
@@ -156,7 +156,7 @@ namespace FoodManagementProject.Controllers
 
             await RefreshSignInAsync(user);
 
-            TempData["ProfileMessage"] = "Your password was changed. Other devices have been signed out";
+            TempData["ProfileMessage"] = "Your password has changed. Other devices have been signed out.";
             return RedirectToAction(nameof(Index));
         }
     }

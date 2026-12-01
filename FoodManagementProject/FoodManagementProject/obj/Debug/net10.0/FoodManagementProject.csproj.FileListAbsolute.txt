@@ -533,7 +533,6 @@ C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManageme
 C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\scopedcss\bundle\FoodManagementProject.styles.css
 C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\scopedcss\projectbundle\FoodManagementProject.bundle.scp.css
 C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\2n4wmih7cm-{0}-61n19gt1b8-61n19gt1b8.gz
-C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\gir60ykr19-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\1gked3iguz-{0}-bqjiyaj88i-bqjiyaj88i.gz
 C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\l9nyjex80t-{0}-c2jlpeoesf-c2jlpeoesf.gz
 C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\dqekn2xyxw-{0}-erw9l3u2r3-erw9l3u2r3.gz
@@ -618,7 +617,6 @@ C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodMa
 C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\u0sispcgwk-{0}-tchfgznwy8-tchfgznwy8.gz
 C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\ohc47plyl7-{0}-v1vy2to33n-v1vy2to33n.gz
 C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\2wlpaqpzx6-{0}-ysew0n4kjn-ysew0n4kjn.gz
-C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\nu4rgrs5ej-{0}-5x0jfkmwk7-5x0jfkmwk7.gz
 C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\f4k66b4ogl-{0}-83kgt28z43-83kgt28z43.gz
 C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\h26sam7jz4-{0}-lbpjzxighl-lbpjzxighl.gz
 C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\pmf6j1jpsy-{0}-q344l5smmx-q344l5smmx.gz
@@ -627,3 +625,10 @@ C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodMa
 C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\fvvlm9kqc0-{0}-qh51fw3mc4-qh51fw3mc4.gz
 C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\fktf031mo8-{0}-iki7nc5oac-iki7nc5oac.gz
 C:\Users\rayab\source\repos\food-management-project\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\nu4rgrs5ej-{0}-t9p8c3ixiz-t9p8c3ixiz.gz
+C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\nu4rgrs5ej-{0}-t9p8c3ixiz-t9p8c3ixiz.gz
+C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\f4k66b4ogl-{0}-83kgt28z43-83kgt28z43.gz
+C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\fvvlm9kqc0-{0}-qh51fw3mc4-qh51fw3mc4.gz
+C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\2181ieum0t-{0}-v5jnd21vzq-v5jnd21vzq.gz
+C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\pmf6j1jpsy-{0}-q344l5smmx-q344l5smmx.gz
+C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\fktf031mo8-{0}-iki7nc5oac-iki7nc5oac.gz
+C:\Users\RayaBorissova\OneDrive - aubg.edu\Documents\SENIOR PROJECT\FoodManagementProject\FoodManagementProject\obj\Debug\net10.0\compressed\gir60ykr19-{0}-m9cu5g4kqg-m9cu5g4kqg.gz

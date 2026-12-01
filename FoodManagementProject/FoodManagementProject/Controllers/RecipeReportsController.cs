@@ -6,10 +6,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodManagementProject.Controllers
 {
+    // a user reports someone else's public recipe, moderators can either unpublish it (make it private) or dismiss it
     [Authorize(Roles = AppRoles.Regular)]
     public class RecipeReportsController : Controller
     {
-        private const int MaxOpenPerUser = 20;
+        // recipe reports have no forwarding, only open;
+        private const int MaxOpenPerUser = 20; // limit in order not to flood the moderators
 
         private readonly FoodManagementDbContext _context;
 
@@ -33,6 +35,7 @@ namespace FoodManagementProject.Controllers
             return View(reports);
         }
 
+        // one open report per recipe per user, can't be reported twice
         private Task<bool> HasOpenReportAsync(int userId, int recipeId)
         {
             return _context.RecipeReports.AnyAsync(r => r.ReportedBy == userId && r.RecipeId == recipeId && r.ReportStatus == RecipeReportStatuses.Open);
@@ -65,7 +68,7 @@ namespace FoodManagementProject.Controllers
         {
             if (await HasOpenReportAsync(CurrentUserId, recipeId))
             {
-                TempData["RecipeReportMessage"] = "You already have an open report on this recipe.";
+                TempData["RecipeReportError"] = "You already have an open report on this recipe.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -97,7 +100,7 @@ namespace FoodManagementProject.Controllers
                 ModelState.AddModelError(nameof(form.Reason), "Choose a reason.");
             }
 
-            // marking "something else", needs an explanation
+            // marking "something else" needs an explanation for what is wrong exactly
             if (form.Reason == RecipeReportReasons.Other && note == null)
             {
                 ModelState.AddModelError(nameof(form.Note), "Add a short note so the moderator knows what to check.");
@@ -136,7 +139,7 @@ namespace FoodManagementProject.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // withdrawing a report that has not been handled yet
+        // withdrawing a report that has not been handled yet; once a moderator has handled it, it stays as a record
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cancel(int id)
@@ -145,7 +148,7 @@ namespace FoodManagementProject.Controllers
 
             var removed = await _context.RecipeReports.Where(r => r.ReportId == id && r.ReportedBy == userId && r.ReportStatus == RecipeReportStatuses.Open).ExecuteDeleteAsync();
 
-            TempData["RecipeReportMessage"] = removed > 0 ? "Report withdrawn." : "That report can no longer be withdrawn.";
+            TempData[removed > 0 ? "RecipeReportMessage" : "RecipeReportError"] = removed > 0 ? "Report withdrawn." : "That report can no longer be withdrawn.";
             return RedirectToAction(nameof(Index));
         }
     }

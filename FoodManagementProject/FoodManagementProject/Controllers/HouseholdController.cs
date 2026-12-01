@@ -7,12 +7,12 @@ using FoodManagementProject.Services;
 
 namespace FoodManagementProject.Controllers
 {
-    [Authorize]
-    public class HouseholdController : HouseholdControllerBase
+    [Authorize(Roles = AppRoles.Regular)]
+    public class HouseholdController : HouseholdControllerBase // HouseholdId and UserId come from HouseholdControllerBase
     {
         private readonly FoodManagementDbContext _context;
         private readonly HouseholdService _households;
-        private const string CodeAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        private const string CodeAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; // capitals and digits only; codes are not case-sensitive
         public HouseholdController(FoodManagementDbContext context, HouseholdService households)
         {
             _context = context;
@@ -30,7 +30,7 @@ namespace FoodManagementProject.Controllers
         private async Task<HouseholdIndexViewModel> BuildModelAsync()
         {
             var household = await _context.Households.FirstAsync(h => h.HouseholdId == HouseholdId);
-            var members = await _context.HouseholdMembers.Where(m=> m.HouseholdId == HouseholdId).Include(m => m.User).OrderBy(m => m.DateJoined).ToListAsync();
+            var members = await _context.HouseholdMembers.Where(m => m.HouseholdId == HouseholdId).Include(m => m.User).OrderBy(m => m.DateJoined).ToListAsync();
 
             var isShared = household.PersonalUserId == null;
             var now = Now;
@@ -48,7 +48,7 @@ namespace FoodManagementProject.Controllers
                 CodeExpiresAt = invite?.ExpiresAt,
                 PersonalInventoryCount = personalInventoryCount,
                 CurrentUserId = UserId,
-                IsOwner = isShared && members.Any(m => m.UserId  == UserId && m.HouseholdRole == "owner") // checking if the user is the owner
+                IsOwner = isShared && members.Any(m => m.UserId == UserId && m.HouseholdRole == "owner") // checking if the user is the owner
             };
         }
 
@@ -60,18 +60,18 @@ namespace FoodManagementProject.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind(Prefix = "Create")] CreateHouseholdViewModel model ) 
-        { 
+        public async Task<IActionResult> Create([Bind(Prefix = "Create")] CreateHouseholdViewModel model)
+        {
             // errors when creating a new household
             if (await InSharedHouseholdAsync())
             {
-                TempData["HouseholdError"] = "Leave your current household before creating a new one"; 
+                TempData["HouseholdError"] = "Leave your current household before creating a new one.";
                 return RedirectToAction(nameof(Index));
             }
-            
+
             if (!ModelState.IsValid)
             {
-                TempData["HouseholdError"] = "Enter a household name (up to 100 characters)";
+                TempData["HouseholdError"] = "Enter a household name (up to 100 characters).";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -82,8 +82,8 @@ namespace FoodManagementProject.Controllers
             //creating the new household
             var household = new Household
             {
-                HouseholdName = model.Name.Trim(), 
-                DateCreated = Now, 
+                HouseholdName = model.Name.Trim(),
+                DateCreated = Now,
                 PersonalUserId = null //marks a shared household
             };
             _context.Households.Add(household);
@@ -92,13 +92,13 @@ namespace FoodManagementProject.Controllers
             //moving the membership row to the new household
             var membership = await _context.HouseholdMembers.FirstAsync(m => m.UserId == UserId);
             membership.HouseholdId = household.HouseholdId;
-            membership.HouseholdRole = "owner"; //setting role to owner
+            membership.HouseholdRole = "owner"; 
             membership.DateJoined = Now;
             await _context.SaveChangesAsync();
 
             var copiedCount = 0;
 
-            if (model.CopyInventory)
+            if (model.CopyInventory) // copied, not moved 
             {
                 var personalBatches = await _context.InventoryBatches.AsNoTracking().Where(b => b.HouseholdId == personalHouseholdId).ToListAsync();
 
@@ -109,17 +109,17 @@ namespace FoodManagementProject.Controllers
                     UnitId = b.UnitId,
                     Quantity = b.Quantity,
                     ExpirationDate = b.ExpirationDate,
-                    DateAdded = DateTime.UtcNow
+                    DateAdded = Now
                 }).ToList();
 
                 _context.InventoryBatches.AddRange(copies);
                 await _context.SaveChangesAsync();
-                copiedCount = copies.Count();
+                copiedCount = copies.Count;
             }
 
             await transaction.CommitAsync();
 
-            TempData["HouseholdMessage"] = copiedCount > 0 ? $"Household created with {copiedCount} ingredient batches copied from your personal inventory." : "Household created"; //success messages
+            TempData["HouseholdMessage"] = copiedCount > 0 ? $"Household created with {copiedCount} ingredient {(copiedCount == 1 ? "batch" : "batches")} copied from your personal inventory." : "Household created."; //success messages
             return RedirectToAction(nameof(Index));
         }
 
@@ -129,7 +129,7 @@ namespace FoodManagementProject.Controllers
         public async Task<IActionResult> Leave(bool confirmDelete)
         {
             //the user can't leave their personal household
-            if (!await InSharedHouseholdAsync()) 
+            if (!await InSharedHouseholdAsync())
             {
                 TempData["HouseholdError"] = "You are already using your personal household.";
                 return RedirectToAction(nameof(Index));
@@ -147,7 +147,7 @@ namespace FoodManagementProject.Controllers
             await _households.LeaveSharedHouseholdAsync(UserId);
             await transaction.CommitAsync();
 
-            TempData["HouseholdMessage"] = "You left the household and returned to your personal inventory.";
+            TempData["HouseholdMessage"] = "You left the household and returned to your personal fridge.";
 
             return RedirectToAction(nameof(Index));
         }
@@ -175,7 +175,7 @@ namespace FoodManagementProject.Controllers
             // the member they wish to remove should be part of the household
             var member = await _context.HouseholdMembers.Include(m => m.User).FirstOrDefaultAsync(m => m.UserId == memberUserId && m.HouseholdId == HouseholdId);
 
-            if (member == null) 
+            if (member == null)
             {
                 TempData["HouseholdError"] = "This person is not a member of this household.";
                 return RedirectToAction(nameof(Index));
@@ -198,13 +198,13 @@ namespace FoodManagementProject.Controllers
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            // transfering the user to their personal inventory
+            // transferring the user to their personal inventory
             member.HouseholdId = personalHouseholdId;
             member.HouseholdRole = "owner";
             member.DateJoined = Now;
             await _context.SaveChangesAsync();
 
-            // deleting the current invite code if one exists
+            // the current code is deleted so a member can't join again
             await _context.HouseholdInvites.Where(i => i.HouseholdId == HouseholdId).ExecuteDeleteAsync();
             await transaction.CommitAsync();
 
@@ -217,12 +217,15 @@ namespace FoodManagementProject.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> GenerateInvite()
         {
-            if (!await InSharedHouseholdAsync()) 
+            if (!await InSharedHouseholdAsync())
             {
                 TempData["HouseholdError"] = "Create or join a shared household first.";
                 return RedirectToAction(nameof(Index));
             }
 
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            // one code per household, old one expires after 7 days
             await _context.HouseholdInvites.Where(i => i.HouseholdId == HouseholdId).ExecuteDeleteAsync();
 
             _context.HouseholdInvites.Add(new HouseholdInvite
@@ -235,6 +238,7 @@ namespace FoodManagementProject.Controllers
             });
 
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             return RedirectToAction(nameof(Index));
         }
 
@@ -243,7 +247,7 @@ namespace FoodManagementProject.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Join([Bind(Prefix = "Join")] JoinHouseholdViewModel model)
         {
-            // allowing only one household per user, member of a shared one should leave their current one to join a new one
+            // allowing only one household per user, a member of a shared household must leave it before joining another
             if (await InSharedHouseholdAsync())
             {
                 TempData["HouseholdError"] = "Leave your current household before joining another one.";
@@ -262,14 +266,14 @@ namespace FoodManagementProject.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // transfering membership to the shared household
+            // the user's membership role is moved, their personal household remains untouched
             var membership = await _context.HouseholdMembers.FirstAsync(m => m.UserId == UserId);
             membership.HouseholdId = invite.HouseholdId;
             membership.HouseholdRole = "member";
             membership.DateJoined = now;
             await _context.SaveChangesAsync();
 
-            TempData["HouseholdMessage"] = "You joined the household. You now see its shared inventory and shopping list";
+            TempData["HouseholdMessage"] = "You joined the household. You now see its shared inventory and shopping list.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -282,9 +286,9 @@ namespace FoodManagementProject.Controllers
 
             if (ownerMembership == null || !await InSharedHouseholdAsync())
             {
-                TempData["HouseholdError"] = "Only the owner of this household can transfer the ownership.";
+                TempData["HouseholdError"] = "Only the owner of this household can transfer ownership.";
                 return RedirectToAction(nameof(Index));
-            } 
+            }
 
             if (memberUserId == UserId)
             {

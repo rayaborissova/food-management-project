@@ -1,16 +1,17 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
-using FoodManagementProject.Models;
-using System.Security.Claims;
-using Microsoft.EntityFrameworkCore;
+﻿using FoodManagementProject.Models;
 using FoodManagementProject.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace FoodManagementProject.Controllers
 {
+    // moderators review suggestions and reports, while admin only edits existing catalogue ingredients, ingredient reports are forwarded from here
     [Authorize(Roles = AppRoles.Moderator)]
     public class ModerationController : Controller
     {
-        private const string SourceLabel = "user request";
+        private const string SourceLabel = "user request"; // stored as the ingredient source
 
         private readonly FoodManagementDbContext _context;
         public ModerationController(FoodManagementDbContext context)
@@ -22,7 +23,7 @@ namespace FoodManagementProject.Controllers
 
         private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        //pending suggestions, oldest first
+        // pending suggestions, oldest first
         [HttpGet]
         public async Task<IActionResult> Index()
         {
@@ -31,11 +32,11 @@ namespace FoodManagementProject.Controllers
             return View(pending);
         }
 
-        //viewing most recent decisions
+        // viewing most recent decisions
         [HttpGet]
         public async Task<IActionResult> History()
         {
-            var reviewed = await _context.IngredientRequests.AsNoTracking().Include(r => r.Requester).Include(r => r.Reviewer).Where(r => r.RequestStatus != RequestStatuses.Pending).OrderByDescending(r => r.DateReviewed).Take(100).ToListAsync();
+            var reviewed = await _context.IngredientRequests.AsNoTracking().Include(r => r.Requester).Include(r => r.Reviewer).Where(r => r.RequestStatus != RequestStatuses.Pending).OrderByDescending(r => r.DateReviewed).Take(100).ToListAsync(); // to see if a report they were going to do was already handled
 
             return View(reviewed);
         }
@@ -59,6 +60,7 @@ namespace FoodManagementProject.Controllers
                 CategoryId = categoryId ?? request.SuggestedCategoryId,
                 ReviewNote = reviewNote,
                 Categories = await _context.Categories.AsNoTracking().OrderBy(c => c.CategoryName).ToListAsync(),
+                // stricter than search (0.3 vs 0.17), so that only likely duplicates are displayed
                 Similar = await _context.Ingredients.AsNoTracking().Include(i => i.Category).Where(i => EF.Functions.TrigramsSimilarity(i.IngredientNameNormalized, normalized) >= 0.3).OrderByDescending(i => EF.Functions.TrigramsSimilarity(i.IngredientNameNormalized, normalized)).Take(5).ToListAsync()
             };
 
@@ -100,6 +102,11 @@ namespace FoodManagementProject.Controllers
                 ModelState.AddModelError(nameof(form.CategoryId), "Choose a category.");
             }
 
+            if (form.ReviewNote != null && form.ReviewNote.Trim().Length > 300)
+            {
+                ModelState.AddModelError(nameof(form.ReviewNote), "Keep the note under 300 characters.");
+            }
+
             if (!ModelState.IsValid)
             {
                 var invalid = await LoadReviewAsync(form.RequestId, form.FinalName, form.CategoryId, form.ReviewNote);
@@ -117,6 +124,7 @@ namespace FoodManagementProject.Controllers
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
 
+            // the new ingredient is created only if the moderator was the one who claimed the suggestion, rollback undoes anything else
             var claimed = await _context.IngredientRequests.Where(r => r.RequestId == form.RequestId && r.RequestStatus == RequestStatuses.Pending).ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestStatus, RequestStatuses.Approved).SetProperty(r => r.ReviewedBy, (int?)reviewerId).SetProperty(r => r.DateReviewed, (DateTime?)now).SetProperty(r => r.ReviewNote, note));
 
             if (claimed == 0)
@@ -176,7 +184,7 @@ namespace FoodManagementProject.Controllers
 
         }
 
-        // opening reports, oldest first
+        // open reports, oldest first
         [HttpGet]
         public async Task<IActionResult> Reports()
         {
@@ -192,7 +200,7 @@ namespace FoodManagementProject.Controllers
 
             if (model == null)
             {
-                TempData["ModerationError"] = "This report was not found or has already been handled.";
+                TempData["ModerationError"] = "This report was not found or has already been handled by someone else.";
                 return RedirectToAction(nameof(Reports));
             }
 
@@ -252,7 +260,7 @@ namespace FoodManagementProject.Controllers
         [HttpGet]
         public async Task<IActionResult> ReportHistory()
         {
-            var handled = await _context.IngredientReports.AsNoTracking().Include(r => r.Ingredient).Include(r => r.Reporter).Include(r => r.Reviewer).Where(r => r.ReportStatus != ReportStatuses.Open).OrderByDescending(r => r.DateReviewed).Take(100).ToListAsync();
+            var handled = await _context.IngredientReports.AsNoTracking().Include(r => r.Ingredient).Include(r => r.Reporter).Include(r => r.Reviewer).Where(r => r.ReportStatus != ReportStatuses.Open).OrderByDescending(r => r.DateReviewed).Take(100).ToListAsync(); // to see if a report they were going to do was already handled
 
             return View(handled);
         }
@@ -388,8 +396,9 @@ namespace FoodManagementProject.Controllers
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            // to avoid double decisions, the update only matches while the report is active
-            var claimed = await _context.RecipeReports.Where(r => r.ReportId == form.ReportId && r.ReportStatus == RecipeReportStatuses.Open).ExecuteUpdateAsync(s => s.SetProperty(r => r.ReportStatus, newStatus).SetProperty(r => r.ReviewedBy, (int?)reviewerId).SetProperty(r => r.DateReviewed, (DateTime?)now).SetProperty(r => r.ReviewNote, note));
+            // to avoid double decisions, the update only matches while the report is open
+            var claimed = await _context.RecipeReports.Where(r => r.ReportId == form.ReportId && r.ReportStatus == RecipeReportStatuses.Open).ExecuteUpdateAsync(s => s.SetProperty(r => r.ReportStatus, newStatus)
+                .SetProperty(r => r.ReviewedBy, (int?)reviewerId).SetProperty(r => r.DateReviewed, (DateTime?)now).SetProperty(r => r.ReviewNote, note));
 
             if (claimed == 0)
             {
@@ -404,7 +413,8 @@ namespace FoodManagementProject.Controllers
 
                 await _context.Recipes.Where(r => r.RecipeId == recipeId).ExecuteUpdateAsync(s => s.SetProperty(r => r.Visibility, RecipeVisibilities.Private));
 
-                await _context.RecipeReports.Where(r => r.RecipeId == recipeId && r.ReportStatus == RecipeReportStatuses.Open).ExecuteUpdateAsync(s => s.SetProperty(r => r.ReportStatus, RecipeReportStatuses.Unpublished).SetProperty(r => r.ReviewedBy, (int?)reviewerId).SetProperty(r => r.DateReviewed, (DateTime?)now).SetProperty(r => r.ReviewNote, note));
+                await _context.RecipeReports.Where(r => r.RecipeId == recipeId && r.ReportStatus == RecipeReportStatuses.Open).ExecuteUpdateAsync(s => s.SetProperty(r => r.ReportStatus, RecipeReportStatuses.Unpublished)
+                    .SetProperty(r => r.ReviewedBy, (int?)reviewerId).SetProperty(r => r.DateReviewed, (DateTime?)now).SetProperty(r => r.ReviewNote, note));
             }
             await transaction.CommitAsync();
 
@@ -415,7 +425,7 @@ namespace FoodManagementProject.Controllers
         [HttpGet]
         public async Task<IActionResult> RecipeReportHistory()
         {
-            var handled = await _context.RecipeReports.AsNoTracking().Include(r => r.Recipe).Include(r => r.Reporter).Include(r => r.Reviewer).Where(r => r.ReportStatus != RecipeReportStatuses.Open).OrderByDescending(r => r.DateReviewed).Take(100).ToListAsync();
+            var handled = await _context.RecipeReports.AsNoTracking().Include(r => r.Recipe).Include(r => r.Reporter).Include(r => r.Reviewer).Where(r => r.ReportStatus != RecipeReportStatuses.Open).OrderByDescending(r => r.DateReviewed).Take(100).ToListAsync(); // to see if a report they were going to do was already handled
 
             return View(handled);
         }

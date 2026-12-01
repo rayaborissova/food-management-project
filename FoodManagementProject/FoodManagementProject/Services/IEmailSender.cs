@@ -3,7 +3,6 @@ using System.Net.Mail;
 
 namespace FoodManagementProject.Services
 {
-    // lets the user reset workflow request an email through a common interface
     public interface IEmailSender
     {
         Task SendAsync(string to, string subject, string body);
@@ -22,9 +21,9 @@ namespace FoodManagementProject.Services
 
         public Task SendAsync(string to, string subject, string body)
         {
-            // the email body can contain a password reset token
+            // the email body can contain a password reset token, only used in development
             _logger.LogWarning("EMAIL NOT SENT. To: {To} | Subject: {Subject}\n{Body}", to, subject, body);
-            // logging finishes synchrounously; returns a completed task to match the interface
+            // logging finishes synchronously; returns a completed task to match the interface
             return Task.CompletedTask;
         }
     }
@@ -41,7 +40,7 @@ namespace FoodManagementProject.Services
 
         public async Task SendAsync(string to, string subject, string body)
         {
-            // default to port 587 and enable STARTTLS when the settings are ommited
+            // default to port 587 and enable STARTTLS when the settings are omitted
             using var client = new SmtpClient(_config["Email:Host"], int.Parse(_config["Email:Port"] ?? "587"))
             {
                 EnableSsl = bool.Parse(_config["Email:EnableSsl"] ?? "true"),
@@ -49,7 +48,7 @@ namespace FoodManagementProject.Services
             };
 
             // use the configured sender address, or fall back to the SMTP username
-            var from = _config["Email:From"] ?? _config["Email:Username"]!;
+            var from = _config["Email:From"] ?? _config["Email:Username"]!; // password lives in user secrets
             using var message = new MailMessage(from, to, subject, body);
 
             await client.SendMailAsync(message);

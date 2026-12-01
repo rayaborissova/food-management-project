@@ -10,7 +10,6 @@ namespace FoodManagementProject.Controllers
     [Authorize(Roles = AppRoles.Admin)]
     public class AdminController : Controller
     {
-
         private readonly FoodManagementDbContext _context;
         private readonly HouseholdService _households;
 
@@ -26,7 +25,7 @@ namespace FoodManagementProject.Controllers
 
         private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        // the user list, searching and filtering are happening in the browser
+        // the user list, searching and filtering happen in the browser
         [HttpGet]
         public async Task<IActionResult> Index()
         {
@@ -41,15 +40,15 @@ namespace FoodManagementProject.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangeRole(int id, string role)
         {
-            if (id == CurrentUserId)
+            if (id == CurrentUserId) // preventing the last admin from locking everyone out of the admin pages
             {
                 TempData["AdminError"] = "You can't change your own role.";
                 return RedirectToAction(nameof(Index));
             }
 
-            if (!ValidRoles.Contains(role))
+            if (!ValidRoles.Contains(role)) // comes from the form, checked against the known roles
             {
-                TempData["AdminError"] = "Unknown role";
+                TempData["AdminError"] = "Unknown role.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -61,7 +60,7 @@ namespace FoodManagementProject.Controllers
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            // admins and moderators don't use fridge so they leave first
+            // admins and moderators don't use a fridge so they leave first
             if (role != AppRoles.Regular)
             {
                 await _households.LeaveSharedHouseholdAsync(id);
@@ -71,7 +70,7 @@ namespace FoodManagementProject.Controllers
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            TempData["AdminMessage"] = $"{user.DisplayName} is now {role}.";
+            TempData["AdminMessage"] = $"{user.DisplayName} is now a {role}.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -93,10 +92,23 @@ namespace FoodManagementProject.Controllers
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            // deactivated account shouldn't be part of a shared household or own one
+            // a deactivated account shouldn't be part of a shared household
+            // a sole member keeps the household, so reactivating the account restores everything
             if (!active)
             {
-                await _households.LeaveSharedHouseholdAsync(id);
+                var householdId = await _context.HouseholdMembers.Where(m => m.UserId == id).Select(m => (int?)m.HouseholdId).FirstOrDefaultAsync();
+
+                var hasOthers = householdId != null && await _context.HouseholdMembers.AnyAsync(m => m.HouseholdId == householdId && m.UserId != id);
+
+                if (hasOthers)
+                {
+                    await _households.LeaveSharedHouseholdAsync(id);
+                }
+                else if (householdId != null)
+                {
+                    // nobody can use an invite code to join a household whose member can't log in
+                    await _context.HouseholdInvites.Where(i => i.HouseholdId == householdId).ExecuteDeleteAsync();
+                }
             }
 
             user.IsActive = active;
@@ -142,6 +154,7 @@ namespace FoodManagementProject.Controllers
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
 
+            // the household and its members carry on without the user
             await _households.LeaveSharedHouseholdAsync(id);
             await _context.AppUsers.Where(u => u.UserId == id).ExecuteDeleteAsync();
 
@@ -169,7 +182,7 @@ namespace FoodManagementProject.Controllers
             // reports the moderators confirmed and forwarded
             var forwarded = await _context.IngredientReports.AsNoTracking().Where(r => r.ReportStatus == ReportStatuses.Forwarded).Select(r => r.DateReviewed ?? r.DateCreated).ToListAsync();
 
-            var (waitingHint, waitingStatus) = DashboardHelper.WaitingHint(forwarded, now);
+            var (waitingHint, waitingStatus) = DashboardHelper.WaitingHint(forwarded, now); // for example, how long the oldest forward report has been waiting
 
             return View(new DashboardViewModel
             {
@@ -178,7 +191,7 @@ namespace FoodManagementProject.Controllers
                 Cards = new List<SummaryCardViewModel>
                 {
                     new() {Title = "Users", Icon="users", Value= roles.Sum(r=>r.Count).ToString(),
-                        Hint = $"{RoleCount(AppRoles.Regular)} regular · {RoleCount(AppRoles.Moderator)} mod · {RoleCount(AppRoles.Admin)} admins",
+                        Hint = $"{RoleCount(AppRoles.Regular)} regular · {RoleCount(AppRoles.Moderator)} mods · {RoleCount(AppRoles.Admin)} admins",
                         Controller = "Admin", Action = "Index" },
                     new() {Title = "Deactivated accounts", Icon="user-off", Value= deactivated.ToString(),
                         Controller = "Admin", Action = "Index" },

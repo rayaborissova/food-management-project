@@ -12,6 +12,10 @@
     {
         <p role="status">@message</p>
     }
+    @if (TempData["RequestErrore"] is string error)
+    {
+        <p role="status">@error</p>
+    }
 
     <form asp-controller="IngredientRequests" asp-action="Create" method="post">
         <div asp-validation-summary="ModelOnly" class="form-errors"></div>

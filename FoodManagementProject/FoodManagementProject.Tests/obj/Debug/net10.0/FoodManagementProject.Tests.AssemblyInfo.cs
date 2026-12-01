@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FoodManagementProject.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4ca04c54783830f95b27639263d8814b0b5c9c6f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+841e41f7ee1d6e046ebfe1594153e2619afe541f")]
 [assembly: System.Reflection.AssemblyProductAttribute("FoodManagementProject.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FoodManagementProject.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

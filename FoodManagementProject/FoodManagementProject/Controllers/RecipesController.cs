@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using FoodManagementProject.Models;
+using FoodManagementProject.Services;
 
 namespace FoodManagementProject.Controllers
 {
@@ -23,7 +24,7 @@ namespace FoodManagementProject.Controllers
             return quantity.HasValue ? $"{quantity.Value:0.##} {unit?.UnitName}".Trim() : "no amount";
         }
 
-        // the ingredients this household has in its inventory rigth now
+        // the ingredients this household has in its inventory right now; amounts are not compared, leaving it for future work
         private async Task<List<int>> OwnedIngredientIdsAsync()
         {
             return await _context.InventoryBatches.AsNoTracking().Where(b => b.HouseholdId == HouseholdId).Select(b => b.IngredientId).Distinct().ToListAsync();
@@ -36,7 +37,8 @@ namespace FoodManagementProject.Controllers
             var userId = UserId;
             var owned = await OwnedIngredientIdsAsync();
 
-            var recipes = await _context.Recipes.AsNoTracking().Where(r => r.AuthorId == userId).OrderByDescending(r => r.DateUpdated).Select(r => new RecipeCardViewModel
+            // recipes stay with the person when they leave the household
+            var recipes = await _context.Recipes.AsNoTracking().Where(r => r.AuthorId == userId).Select(r => new RecipeCardViewModel
             {
                 RecipeId = r.RecipeId,
                 Title = r.Title,
@@ -59,6 +61,7 @@ namespace FoodManagementProject.Controllers
         {
             var userId = UserId;
 
+            // private recipes can only be accessed by the author, while public ones by everyone
             var recipe = await _context.Recipes.AsNoTracking().Include(r => r.Author).Include(r => r.Ingredients).ThenInclude(i => i.Ingredient).Include(r => r.Ingredients).ThenInclude(r => r.Unit)
                 .FirstOrDefaultAsync(r => r.RecipeId == id && (r.AuthorId == userId || r.Visibility == RecipeVisibilities.Public));
 
@@ -74,7 +77,7 @@ namespace FoodManagementProject.Controllers
                 OwnedIngredientIds = (await OwnedIngredientIdsAsync()).ToHashSet()
             };
 
-            // the author of a private recipe sees the mod decision, if there is one
+            // the author of a private recipe sees the moderator's decision, if there is one
             if (model.IsAuthor && recipe.Visibility == RecipeVisibilities.Private)
             {
                 var unpublished = await _context.RecipeReports.AsNoTracking().Where(r => r.RecipeId == id && r.ReportStatus == RecipeReportStatuses.Unpublished).OrderByDescending(r => r.DateReviewed).FirstOrDefaultAsync();
@@ -86,11 +89,11 @@ namespace FoodManagementProject.Controllers
             return View(model);
         }
 
-        // ingredient search for the form (JSON)
+        // ingredient search for the form (JSON); for the ingredientpicker, waits for 2 characters and outputs at most 15 results
         [HttpGet]
         public async Task<IActionResult> SearchIngredients(string? q)
         {
-            q = (q ?? string.Empty).Trim().ToLowerInvariant();
+            q = IngredientNormalizer.Normalize(q ?? string.Empty);
 
             if (q.Length < 2)
             {
@@ -155,11 +158,12 @@ namespace FoodManagementProject.Controllers
                     ModelState.AddModelError("", $"For {name}, enter both quantity and unit, or leave both empty.");
                 }
 
+                // recipe amount are not limited to the 0.25 piece like the inventory and shopping list amounts
                 if (line.Quantity.HasValue)
                 {
                     if (line.Quantity.Value <= 0)
                     {
-                        ModelState.AddModelError("", $"The quantity of {name} must be gerater than zero.");
+                        ModelState.AddModelError("", $"The quantity of {name} must be greater than zero.");
                     }
                     else if (line.Quantity.Value > 99999999.99m || decimal.Round(line.Quantity.Value, 2) != line.Quantity.Value)
                     {
@@ -211,6 +215,7 @@ namespace FoodManagementProject.Controllers
                 return View("Form", form);
             }
 
+            var now = Now;
             var recipe = new Recipe
             {
                 AuthorId = UserId,
@@ -220,12 +225,12 @@ namespace FoodManagementProject.Controllers
                 CookMinutes = form.CookMinutes,
                 Instructions = form.Instructions.Trim(),
                 Visibility = form.Visibility,
-                DateCreated = Now,
-                DateUpdated = Now,
+                DateCreated = now,
+                DateUpdated = now,
                 Ingredients = ToEntities(form.Lines)
             };
 
-            // the recipe and its lines are saved together in one transaction
+            // the recipe and its lines are saved together
             _context.Recipes.Add(recipe);
             await _context.SaveChangesAsync();
 
@@ -333,6 +338,7 @@ namespace FoodManagementProject.Controllers
 
             return View(recipe);
         }
+
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -358,12 +364,13 @@ namespace FoodManagementProject.Controllers
 
             var query = _context.Recipes.AsNoTracking().Where(r => r.Visibility == RecipeVisibilities.Public);
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrWhiteSpace(search))
             {
                 search = search.Trim().ToLowerInvariant();
                 query = query.Where(r => r.Title.ToLower().Contains(search));
             }
 
+            // in order to not load every recipe available, taking 200 in the beginning
             var recipes = await query.OrderByDescending(r => r.DateUpdated).Take(200).Select(r => new RecipeCardViewModel
             {
                 RecipeId = r.RecipeId,
@@ -377,7 +384,7 @@ namespace FoodManagementProject.Controllers
                 DateUpdated = r.DateUpdated
             }).ToListAsync();
 
-            // ordered by the share of ingredients the household has
+            // ordered the 200 most recent by the share of ingredients the household has
             recipes = recipes.OrderByDescending(r => (double)r.HaveCount / Math.Max(1, r.IngredientCount)).ThenByDescending(r => r.DateUpdated).ToList();
 
             ViewData["Search"] = search;
@@ -403,7 +410,7 @@ namespace FoodManagementProject.Controllers
             // the shopping list holds only one entry per ingredient
             var listed = (await _context.ShoppingListItems.Include(i => i.Unit).Where(i => i.HouseholdId == HouseholdId && !i.IsPurchased).ToListAsync()).GroupBy(i => i.IngredientId).ToDictionary(g => g.Key, g => g.First());
 
-            var dateAdded = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
+            var dateAdded = Now;
 
             var added = 0;
             var filled = 0;
@@ -444,12 +451,12 @@ namespace FoodManagementProject.Controllers
 
             var parts = new List<string>();
 
-            if (added > 0) parts.Add($"{added} missing ingredients were added to your shopping list.");
-            if (filled > 0) parts.Add($"{filled} listed without an amount now has the recipe amount.");
-            if (differences.Count > 0) parts.Add("Already on your list with a different amount: " + string.Join(";", differences) + ". Edit them on the shopping list if needed.");
+            if (added > 0) parts.Add($"{added} missing {(added == 1 ? "ingredient was" : "ingredients were")} added to your shopping list.");
+            if (filled > 0) parts.Add($"{filled} {(filled == 1 ? "item" : "items")} already on the list now {(filled == 1 ? "has" : "have")} the recipe amount.");
+            if (differences.Count > 0) parts.Add("Already on your list with a different amount: " + string.Join("; ", differences) + ". Edit them on the shopping list if needed.");
 
 
-            TempData["RecipeMessage"] = parts.Count > 0 ? string.Join(" ", parts) : "Nothing to add: you have everything, or its already on your shopping list.";
+            TempData["RecipeMessage"] = parts.Count > 0 ? string.Join(" ", parts) : "Nothing to add: you have everything, or it's already on your shopping list.";
 
             return RedirectToAction(nameof(Details), new { id });
         }

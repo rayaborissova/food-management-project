@@ -1,41 +1,32 @@
 using FoodManagementProject.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
 
 namespace FoodManagementProject.Controllers
 {
     public class HomeController : Controller
     {
-
-        // adding the db context
-        private readonly FoodManagementDbContext _context;
-
-        public HomeController(FoodManagementDbContext context)
-        {
-            _context = context;
-        }
-        
-        public IActionResult Index() 
+        // home has no page on its own, but rather sends every role to its start page
+        public IActionResult Index()
         {
             if (User.Identity?.IsAuthenticated != true) // to prevent a dead-end landing page
             {
                 return RedirectToAction("Login", "Account");
             }
-            
-            // land page for admin
-            if(User.IsInRole(AppRoles.Admin))
+
+            // landing page for admin
+            if (User.IsInRole(AppRoles.Admin))
             {
                 return RedirectToAction("Dashboard", "Admin");
             }
 
-            // land page for moderator
+            // landing page for moderator
             if (User.IsInRole(AppRoles.Moderator))
             {
                 return RedirectToAction("Dashboard", "Moderation");
             }
 
+            // regular users start at their fridge
             return RedirectToAction("Index", "Inventory");
         }
 

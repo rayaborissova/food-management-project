@@ -7,10 +7,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodManagementProject.Controllers
 {
+    // ingredient suggestions are only if the ingredient is not already in the catalogue; user submits a request, moderator reviews it 
     [Authorize(Roles = AppRoles.Regular)]
     public class IngredientRequestsController : Controller
     {
-        private const int MaxPendingPerUser = 10;
+        private const int MaxPendingPerUser = 10; // suggestions take more time to review than reports, limit is lower
         private readonly FoodManagementDbContext _context;
 
         public IngredientRequestsController(FoodManagementDbContext context)
@@ -34,7 +35,7 @@ namespace FoodManagementProject.Controllers
             };
         }
 
-        //name can be prefilled from the add pages' search
+        // name can be prefilled from the add pages' search
         [HttpGet]
         public async Task<IActionResult> Index(string? name)
         {
@@ -55,13 +56,15 @@ namespace FoodManagementProject.Controllers
             var cleanName = IngredientNormalizer.Clean(form.Name);
             var normalized = IngredientNormalizer.Normalize(form.Name);
 
+            // if the ingredient already exists, the user is sent to find it instead of submitting a request
             if (await _context.Ingredients.AnyAsync(i => i.IngredientNameNormalized == normalized))
             {
-                ModelState.AddModelError("Form.Name", "This ingredient is already in the catalogue. Search for it in the Add page.");
+                ModelState.AddModelError("Form.Name", "This ingredient is already in the catalogue. Search for it on the Add page.");
             }
-            else if (await _context.IngredientRequests.AnyAsync(r => r.RequestStatus == RequestStatuses.Pending && r.RequestedName.ToLower() == normalized))
+            // pending names are normalised to be able to compare them; if more ingredients are suggested, it would be better to let the database handle this, could be future work
+            else if ((await _context.IngredientRequests.Where(r => r.RequestStatus == RequestStatuses.Pending).Select(r => r.RequestedName).ToListAsync()).Any(n => IngredientNormalizer.Normalize(n) == normalized))
             {
-                ModelState.AddModelError("Form.Name", "This ingredient has already been requested and is waiting for a review.");
+                ModelState.AddModelError("Form.Name", "This ingredient has already been requested and is waiting for review.");
             }
 
             if (form.SuggestedCategoryId != null && !await _context.Categories.AnyAsync(c => c.CategoryId == form.SuggestedCategoryId))
@@ -96,6 +99,7 @@ namespace FoodManagementProject.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // withdrawing a request before it's handled
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cancel(int id)
@@ -104,9 +108,8 @@ namespace FoodManagementProject.Controllers
 
             var removed = await _context.IngredientRequests.Where(r => r.RequestId == id && r.RequestedBy == userId && r.RequestStatus == RequestStatuses.Pending).ExecuteDeleteAsync();
 
-            TempData["RequestMessage"] = removed > 0 ? "Request withdrawn." : "That request can no longer be withdrawn.";
+            TempData[removed > 0 ? "RequestMessage" : "RequestError"] = removed > 0 ? "Request withdrawn." : "That request can no longer be withdrawn.";
             return RedirectToAction(nameof(Index));
-
         }
     }
 }

@@ -9,10 +9,8 @@ namespace FoodManagementProject.Services
 {
     public class PasswordResetService
     {
-        private static readonly TimeSpan Lifetime = TimeSpan.FromHours(1);
-        private static readonly TimeSpan MinGap = TimeSpan.FromMinutes(1);
-
-
+        private static readonly TimeSpan Lifetime = TimeSpan.FromHours(1); // short window if you send to wrong email by mistake
+        private static readonly TimeSpan MinGap = TimeSpan.FromMinutes(1); // prevents from flooding another person's inbox with emails
         private readonly FoodManagementDbContext _context;
         private readonly IPasswordHasher<AppUser> _hasher;
         private readonly IEmailSender _email;
@@ -28,19 +26,19 @@ namespace FoodManagementProject.Services
 
         private static DateTime Now => DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
 
-        // storing only the token hash in the databasel the email link contains the original token
+        // storing only the token hash in the database, the email link contains the original token
         private static string Hash(string token)
         {
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
         }
 
-        // creating and email a reset link for an active account
+        // creating and emailing the reset link for an active account
         public async Task RequestAsync(string email, Func<string, string> buildLink)
         {
             var normalized = email.Trim().ToLowerInvariant();
             var user = await _context.AppUsers.FirstOrDefaultAsync(u => u.Email == normalized && u.IsActive);
 
-            if (user == null)
+            if (user == null) // same message is displayed every time so nobody can find out if an email has an account
             {
                 return;
             }
@@ -57,7 +55,7 @@ namespace FoodManagementProject.Services
             // remove previous reset records for this account before saving the new token
             await _context.PasswordResets.Where(r => r.UserId == user.UserId).ExecuteDeleteAsync();
 
-            var token = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
+            var token = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32)); // long enough that it can't be guessed and safe to put in a link
 
             _context.PasswordResets.Add(new PasswordReset
             {
@@ -84,6 +82,7 @@ namespace FoodManagementProject.Services
             }
         }
 
+        // look up the unused, unexpired reset token belonging to an active account
         private async Task<PasswordReset?> FindValidAsync(string token)
         {
             if (string.IsNullOrWhiteSpace(token))
@@ -99,7 +98,7 @@ namespace FoodManagementProject.Services
 
         public async Task<bool> IsValidAsync(string token)
         { 
-            return await FindValidAsync(token) != null; // look up the unused, expired reset token belonging to an active account
+            return await FindValidAsync(token) != null; 
         }
 
         public async Task<bool> ResetAsync(string token, string newPassword)

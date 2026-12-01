@@ -9,8 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodManagementProject.Controllers
 {
-    [AllowAnonymous]
-    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    // Accounts are custom: they have their own AppUser table + framework PasswordHasher + cookie login
+
+    [AllowAnonymous] // these pages must work while logged out
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)] // typed passwords are never cached by the browser
     public class AccountController : Controller
     {
         private readonly FoodManagementDbContext _context;
@@ -24,6 +26,7 @@ namespace FoodManagementProject.Controllers
             _passwordResets = passwordResets;
         }
 
+        // the date columns are marked as "timestamp without time zone", so Npgsql only accepts unspecified kind
         private static DateTime Now => DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
 
         // for registration 
@@ -46,6 +49,7 @@ namespace FoodManagementProject.Controllers
                 return View(model);
             }
 
+            // stored in lower case so duplicate checking ignore letter case
             var email = model.Email.Trim().ToLowerInvariant();
 
             if (await _context.AppUsers.AnyAsync(u => u.Email == email))
@@ -54,17 +58,19 @@ namespace FoodManagementProject.Controllers
                 return View(model);
             }
 
+            // every sign-up is a regular user; mods and admins are given, not chosen
             var user = new AppUser
             {
                 Email = email,
                 DisplayName = model.DisplayName.Trim(),
-                UserRole = "regular",
+                UserRole = AppRoles.Regular,
                 DateCreated = Now
             };
 
             user.PasswordHash = _hasher.HashPassword(user, model.Password);
 
-            // user, personal household and membership are created together 
+            // personal household rule: every user gets their own household at registration and is its owner
+            // this transaction ensures a user never exists without one
             await using var transaction = await _context.Database.BeginTransactionAsync();
 
             _context.AppUsers.Add(user);
@@ -113,8 +119,8 @@ namespace FoodManagementProject.Controllers
         {
             ViewData["ReturnUrl"] = returnUrl;
 
-            if (!ModelState.IsValid) 
-            { 
+            if (!ModelState.IsValid)
+            {
                 return View(model);
             }
 
@@ -123,15 +129,17 @@ namespace FoodManagementProject.Controllers
 
             var verification = user == null ? PasswordVerificationResult.Failed : _hasher.VerifyHashedPassword(user, user.PasswordHash, model.Password);
 
+            // both errors have the same message in order to not reveal which emails have accounts
             if (user == null || verification == PasswordVerificationResult.Failed)
             {
                 ModelState.AddModelError("", "Invalid email or password.");
                 return View(model);
             }
 
+            // set by the admin; checked after password, so only the owner learns about it
             if (!user.IsActive)
             {
-                ModelState.AddModelError("", "This account has been deactivated.");
+                ModelState.AddModelError("", "This account has been deactivated. Please contact rnb230@aubg.edu.");
                 return View(model);
             }
 
@@ -143,6 +151,7 @@ namespace FoodManagementProject.Controllers
 
             await SignInUserAsync(user, model.RememberMe);
 
+            // staff start from home, returnUrl only for regular users 
             if (user.UserRole == AppRoles.Regular && !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
                 return LocalRedirect(returnUrl);
