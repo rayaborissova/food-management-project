@@ -5,26 +5,27 @@
 }
 
 <div class="page page--narrow">
+    <a asp-action="Index" class="back-link">Back to ingredients</a>
     <h1 class="page__title">@Model.IngredientName</h1>
     <p class="page__lead">Ingredient details</p>
 
     <div class="card details-card">
         <dl class="details-list">
             <dt>Category</dt>
-            <dd>@Model.Category.CategoryName</dd>
+            <dd>@(Model.Category?.CategoryName ?? "No category")</dd>
 
-            <dt>@Html.DisplayNameFor(model => model.IngredientNameNormalized)</dt>
-            <dd>@Html.DisplayFor(model => model.IngredientNameNormalized)</dd>
+            <dt>Normalised name</dt>
+            <dd>@Model.IngredientNameNormalized</dd>
 
-            <dt>@Html.DisplayNameFor(model => model.IngredientSource)</dt>
-            <dd>@Html.DisplayFor(model => model.IngredientSource)</dd>
+            <dt>Source</dt>
+            <dd>@(Model.IngredientSource ?? "Not set")</dd>
 
-            <dt>@Html.DisplayNameFor(model => model.Status)</dt>
-            <dd>@Html.DisplayFor(model => model.Status)</dd>
+            <dt>Status</dt>
+            <dd>@(Model.Status ?? "Not set")</dd>
         </dl>
     </div>
-    <div class="toolbar">
+    <div class="form-actions">
         <a asp-action="Edit" asp-route-id="@Model.IngredientId" class="btn btn--outline">Edit</a>
-        <a asp-action="Index" class="back-link">Back to List</a>
+        <a asp-action="Delete" asp-route-id="@Model.IngredientId" class="btn btn--danger">Delete</a>
     </div>
 </div>

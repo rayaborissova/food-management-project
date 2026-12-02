@@ -1,51 +1,68 @@
 @model IEnumerable<FoodManagementProject.Models.Ingredient>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Ingredients";
 }
 
-@if (TempData["IngredientError"] is string ingredientError)
-{
-    <p class="form-errors" role="alert">@ingredientError</p>
-}
+<div class="page">
 
+    <div class="page-head">
+        <h1 class="page__title">Ingredients</h1>
+        <a asp-action="Create" class="btn btn--primary btn--sm"><i class="ti ti-plus" aria-hidden="true"></i>New</a>
+    </div>
+    <p class="page__lead">The shared catalogue that every household picks ingredients from.</p>
 
-<h1>Index</h1>
+    @if (TempData["IngredientError"] is string ingredientError)
+    {
+        <p class="notice notice--error" role="alert">@ingredientError</p>
+    }
 
-<p>
-    <a asp-action="Create">Create New</a>
-
-    <form method="get">
-        <input type="text" name="search" placeholder="Search ingredients" />
-        <button type="submit">Search</button>
+    <form method="get" class="inv-controls search">
+        <div class="search-box">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="search" name="search" class="input" value="@Context.Request.Query["search"]" placeholder="Search ingredients" aria-label="Search ingredients" />
+        </div>
+        <button type="submit" class="btn btn--primary">Search</button>
     </form>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Category)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IngredientName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IngredientNameNormalized)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IngredientSource)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
+
+    @if (!Model.Any())
+    {
+        <p class="empty-state">No ingredients found</p>
+    }
+    else
+    {
+        <ul class="shop-list">
+            @foreach (var item in Model)
+            {
+                <li class="shop-item shop-item--stack">
+                    <div class="shop-item__label">
+                        <a"
+                        <span class="shop-item__name">@report.Ingredient.IngredientName</span>
+                        <span class="shop-item__amount">@ReportReasons.Label(report.Reason) · sent @report.DateCreated.ToString("dd/MM/yyyy")</span>
+                        @if (teamNote != null)
+                        {
+                            <span class="shop-item__amount">Note from the team: @teamNote</span>
+                        }
+                    </div>
+                    <span class="status status--@report.ReportStatus">@StatusText(report)</span>
+                    @if (report.ReportStatus == ReportStatuses.Open)
+                    {
+                        <div class="shop-item__actions">
+                            <form asp-controller="IngredientReports" asp-action="Cancel" asp-route-id="@report.ReportId" method="post" class="inline-form">
+                                <button type="submit" class="btn btn--outline btn--sm">Withdraw</button>
+                            </form>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+
+    }
+    @foreach (var item in Model)
+    {
         <tr>
             <td>
-                    @Html.DisplayFor(model => item.Category.CategoryName) <!--to display category names instead of id-->
+                @Html.DisplayFor(model => item.Category.CategoryName) <!--to display category names instead of id-->
             </td>
             <td>
                 @Html.DisplayFor(model => item.IngredientName)
@@ -65,6 +82,7 @@
                 <a asp-action="Delete" asp-route-id="@item.IngredientId">Delete</a>
             </td>
         </tr>
-}
-    </tbody>
+    }
+</tbody>
 </table>
+</div>

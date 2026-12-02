@@ -5,16 +5,17 @@
 }
 
 <div class="page">
+    <a asp-controller="Inventory" asp-action="Index" class="back-link">Back to fridge</a>
     <h1 class="page__title">Suggest an ingredient</h1>
     <p class="page__lead">Can't find an ingredient? Send a suggestion, and we will review it. Approved ingredients become available to everyone. To correct an existing ingredient, use the Report option on it instead.</p>
 
     @if (TempData["RequestMessage"] is string message)
     {
-        <p role="status">@message</p>
+        <p class="notice" role="status">@message</p>
     }
-    @if (TempData["RequestErrore"] is string error)
+    @if (TempData["RequestError"] is string error)
     {
-        <p role="status">@error</p>
+        <p class="notice notice--error" role="alert">@error</p>
     }
 
     <form asp-controller="IngredientRequests" asp-action="Create" method="post">
@@ -22,75 +23,67 @@
 
         <div class="field">
             <label asp-for="Form.Name" class="field__label"></label>
-            <input asp-for="Form.Name" class="input" maxlength="150" />
+            <input asp-for="Form.Name" class="input input--full" maxlength="150" />
             <span asp-validation-for="Form.Name" class="field__error"></span>
         </div>
 
         <div class="field">
             <label asp-for="Form.SuggestedCategoryId" class="field__label"></label>
-            <select asp-for="Form.SuggestedCategoryId" class="input">
-                <option value="">No suggestion</option>
-                @foreach (var category in Model.Categories)
-                {
-                    <option value="@category.CategoryId">@category.CategoryName</option>
-                }
-            </select>
+            <div class="select-box">
+                <select asp-for="Form.SuggestedCategoryId" class="input input--full">
+                    <option value="">No suggestion</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId">@category.CategoryName</option>
+                    }
+                </select>
+                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+            </div>
             <span asp-validation-for="Form.SuggestedCategoryId" class="field__error"></span>
         </div>
 
         <div class="field">
             <label asp-for="Form.Note" class="field__label"></label>
-            <textarea asp-for="Form.Note" class="input" rows="3" maxlength="300"></textarea>
+            <textarea asp-for="Form.Note" class="input input--full" rows="3" maxlength="300"></textarea>
             <span asp-validation-for="Form.Note" class="field__error"></span>
         </div>
 
-        <button type="submit" class="btn btn--primary">Send suggestion</button> 
+        <button type="submit" class="btn btn--primary">Send suggestion</button>
     </form>
 
-    <h2>My suggestions</h2>
+    <h2 class="page__section">My suggestions</h2>
 
-     @if (!Model.Requests.Any())
+    @if (!Model.Requests.Any())
     {
         <p class="empty-state">You haven't suggested any ingredients yet.</p>
-    } else
-    {
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Ingredient</th>
-                        <th scope="col">Category</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Moderator's Note</th>
-                        <th scope="col">Sent</th>
-                        <th scope="col"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var request in Model.Requests)
-                    {
-                        <tr>
-                            <td>@request.RequestedName</td>
-                            <td>@(request.SuggestedCategory?.CategoryName ?? "Not specified")</td>
-                            <td><span class="status status--@request.RequestStatus">@request.RequestStatus</span></td>
-                            <td>@(request.ReviewNote ?? "")</td>
-                            <td>@request.DateCreated.ToString("dd/MM/yyyy")</td>
-                            <td>
-                                @if (request.RequestStatus == RequestStatuses.Pending)
-                                {
-                                    <form asp-controller="IngredientRequests" asp-action="Cancel" asp-route-id="@request.RequestId" method="post" class="inline-form">
-                                        <button type="submit" class="btn btn--outline btn--sm">Withdraw</button>
-                                    </form>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
     }
+    else
+    {
+        <ul class="shop-list">
+            @foreach (var request in Model.Requests)
+            {
+                <li class="shop-item shop-item--stack">
+                    <div class="shop-item__label">
+                        <span class="shop-item__name">@request.RequestedName</span>
+                        <span class="shop-item__amount">@(request.SuggestedCategory?.CategoryName ?? "No category") · sent @request.DateCreated.ToString("dd/MM/yyyy")</span>
+                        @if (request.ReviewNote != null)
+                        {
+                            <span class="shop-item__amount">Note from the moderator: @request.ReviewNote</span>
+                        }
+                    </div>
+                    <span class="status status--@request.RequestStatus">@request.RequestStatus</span>
 
-    <a asp-controller="Inventory" asp-action="Index" class="back-link">Back to Inventory</a>
-    <a asp-controller="IngredientReports" asp-action="Index" class="back-link">My reports</a>
-
+                    @if (request.RequestStatus == RequestStatuses.Pending)
+                    {
+                        <div class="shop-item__actions">
+                            <form asp-controller="IngredientRequests" asp-action="Cancel" asp-route-id="@request.RequestId" method="post" class="inline-form">
+                                <button type="submit" class="btn btn--outline btn--sm">Withdraw</button>
+                            </form>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    <p class="recipe-footer-link"><a asp-controller="IngredientReports" asp-action="Index">My reports</a></p>
 </div>

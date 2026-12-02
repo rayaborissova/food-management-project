@@ -74,7 +74,7 @@
             @foreach (var user in Model.Users)
             {
                 var isSelf = user.UserId == Model.CurrentUserId;
-                <li class="shop-item user-row" data-role="@user.UserRole" data-status="@(user.IsActive ? "active" : "inactive")" data-search="@((user.DisplayName + " " + user.Email).ToLowerInvariant())">
+                <li class="shop-item shop-item--stack user-row" data-role="@user.UserRole" data-status="@(user.IsActive ? "active" : "inactive")" data-search="@((user.DisplayName + " " + user.Email).ToLowerInvariant())">
                     <div class="shop-item__label">
                         <span class="shop-item__name">@user.DisplayName@(isSelf ? " (you)" : "")</span>
                         <span class="shop-item__amount">@user.Email · @RoleLabel(user.UserRole) · registered @user.DateCreated.ToString("dd/MM/yyyy")</span>

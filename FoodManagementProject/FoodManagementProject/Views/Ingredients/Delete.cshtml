@@ -1,58 +1,28 @@
 @model FoodManagementProject.Models.Ingredient
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Delete ingredient";
 }
 
-<h1>Delete</h1>
+<div class="page page--narrow">
+    <a asp-action="Index" class="back-link">Back to ingredients</a>
+    <h1 class="page__title">Delete ingredient</h1>
+    <p class="page__lead">This permanently removes the ingredient from the shared catalogue. This cannot be undone.</p>
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>FoodManagementProject.Models.Ingredient</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CategoryId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CategoryId)
-        </dd>
+    <dl class="details-list card details-card">
+        <dt>Name</dt>
+        <dd>@Model.IngredientName</dd>
+
+        <dt>Category</dt>
+        <dd>@(Model.Category?.CategoryName ?? "No category")</dd>
+
+        <dt>Status</dt>
+        <dd>@(Model.Status ?? "Not set")</dd>
     </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IngredientName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IngredientName)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IngredientNameNormalized)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IngredientNameNormalized)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IngredientSource)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IngredientSource)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-    </dl>
-    <form asp-action="Delete">
+
+    <form asp-action="Delete" method="post" class="form-actions">
         <input type="hidden" asp-for="IngredientId" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+        <button type="submit" class="btn btn--danger-solid">Delete permanently</button>
+        <a asp-action="Index" class="btn btn--outline">Cancel</a>
     </form>
 </div>

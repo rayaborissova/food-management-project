@@ -512,11 +512,11 @@ select.input {
     color: var(--ink-muted);
 }
 
-.user-row .shop-item__label {
+.shop-item--stack .shop-item__label {
     flex: 1 1 60%;
 }
 
-.user-row .shop-item__amount {
+.shop-item--stack .shop-item__amount {
     overflow-wrap: anywhere;
 }
 
@@ -743,23 +743,41 @@ select.input {
 }
 
 a.sidebar__user {
-    display: block;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: var(--radius);
+    font-size: 16px;
     text-decoration: none;
     font-weight: 700;
     color: var(--ink);
 }
 
+    a.sidebar__user i {
+        font-size: 20px;
+    }
+
     a.sidebar__user:hover {
         text-decoration: underline;
     }
 
+    a.sidebar__user:hover, a.sidebar__user.is-active {
+        background: var(--mint);
+        color: var(--primary-dark);
+    }
+
 .invite-code {
-    margin: 8px;
+    margin: 8px 0;
     font-family: Consolas, "Courier New", monospace;
     font-size: 28px;
     font-weight: 700;
     letter-spacing: .2em;
     color: var(--sage);
+}
+
+.details-card > .page__section:first-child {
+    margin-top: 0;
 }
 
 .field-group {
