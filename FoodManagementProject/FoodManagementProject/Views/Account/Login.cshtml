@@ -9,9 +9,8 @@
 
     @if (TempData["AccountMessage"] is string accountMessage)
     {
-        <p role="status">@accountMessage</p>
+        <p class="notice" role="status">@accountMessage</p>
     }
-
 
     <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
         <div asp-validation-summary="ModelOnly" class="form-errors"></div>
@@ -30,7 +29,7 @@
 
         <div class="auth-row">
             <label>
-                <input asp-for="RememberMe"/> @Html.DisplayNameFor(m => m.RememberMe)
+                <input asp-for="RememberMe" class="checkbox"/> @Html.DisplayNameFor(m => m.RememberMe)
             </label>
             <a asp-controller="Account" asp-action="ForgotPassword">Forgot your password?</a>
         </div>

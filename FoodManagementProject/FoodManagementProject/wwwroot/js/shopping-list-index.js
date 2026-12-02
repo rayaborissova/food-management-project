@@ -12,9 +12,9 @@
         return;
     }
 
-    let checkedItemIds = JSON.parse(sessionStorage.getItem(purchaseStorageKey) || "[]");
+    let checkedItemIds = JSON.parse(sessionStorage.getItem(purchaseStorageKey) || "[]"); // while shopping you may want to edit an item quantity, this prevents losing the ticks
 
-    //keeping only the IDs that still appear as active
+    //keeping only the IDs that still appear as active; another member may have already removed or moved an item to the fridge, so a tick can point to an item no longer on the list
     const activeItemIds = Array.from(purchaseCheckboxes, checkbox => checkbox.value);
 
     checkedItemIds = checkedItemIds.filter(id => activeItemIds.includes(id));

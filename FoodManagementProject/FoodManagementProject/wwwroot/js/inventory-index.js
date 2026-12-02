@@ -22,7 +22,7 @@
     // everything the user can change in the toolbar (filters, sort orders, display mode)
     const state = { category: "all", status: "all", search: "", sort: "expiry", view: "list" };
 
-    // comparers reads the data-* attributes written in the view
+    // comparers read the data-* attributes written in the view
     const byName = (a, b) => a.dataset.name.localeCompare(b.dataset.name);
     const byExpiry = (a, b) => Number(a.dataset.days) - Number(b.dataset.days) || byName(a, b);
     const categoryOrder = (a, b) => a.dataset.categoryName.localeCompare(b.dataset.categoryName);
@@ -152,7 +152,7 @@
         }
     });
 
-    // closing the desktop dropdown on outside click or pressing Escape button
+    // closing the desktop dropdown on pressing Escape key
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && filterPanel.open) {
             closeFilters();
@@ -165,13 +165,11 @@
         }
     });
 
-    // styling updates too
     document.getElementById("inv-filter-clear").addEventListener("click", function () {
         document.querySelector('.inv-tab[data-category="all"]').click();
         document.querySelector('.chip-filter[data-status="all"]').click();
     });
 
-    // showing and hiding the batches that have more than one batch 
     list.addEventListener("click", function (event) {
         const expand = event.target.closest(".inv-expand");
         if (!expand) {
@@ -188,7 +186,7 @@
             if (!menu.contains(event.target)) {
                 menu.removeAttribute("open");
             }
-        }); 
+        });
     });
 
     // applying the default filters and expiry sort when the page first loads
@@ -267,7 +265,6 @@
                     input.name = "ingredientIds";
                     input.value = id;
                     form.appendChild(input);
-
                 }
             });
         }

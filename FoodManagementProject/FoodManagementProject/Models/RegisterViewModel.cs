@@ -1,5 +1,4 @@
-﻿using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace FoodManagementProject.Models
 {
@@ -19,6 +18,5 @@ namespace FoodManagementProject.Models
         [StringLength(100, MinimumLength = 8, ErrorMessage = "Please create a password that meets all requirements below.")]
         [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).+$", ErrorMessage = "Please create a password that meets all requirements below.")]  // regex for a letter, a digit, and something that is neither
         public string Password { get; set; } = string.Empty;
-
     }
 }

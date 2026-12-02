@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Text;
-using FoodManagementProject.Models;
+﻿using FoodManagementProject.Models;
 using FoodManagementProject.Services;
 
 
@@ -87,7 +83,7 @@ namespace FoodManagementProject.Tests
             var result = InventoryViewBuilder.Build(batches, Today);
 
             Assert.Equal("none", result.Groups.First().Status);
-            Assert.Equal("No date", result.Groups.First().ExpiryText);
+            Assert.Equal("No date.", result.Groups.First().ExpiryText);
         }
 
         [Fact]

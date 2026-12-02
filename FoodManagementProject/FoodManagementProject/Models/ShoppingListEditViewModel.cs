@@ -8,11 +8,8 @@ namespace FoodManagementProject.Models
 
         [ValidateNever]
         public string IngredientName { get; set; } = string.Empty;
-
         public decimal? Quantity { get; set; }
-
         public int? UnitId { get; set; }
-
         [ValidateNever]
         public List<Unit> AvailableUnits { get; set; } = new List<Unit>();
     }

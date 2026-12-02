@@ -4,7 +4,7 @@ namespace FoodManagementProject.Models
 {
     public class ShoppingListPurchaseViewModel
     {
-        //holding the checked entries that are being transfered to inventory
+        //holding the checked entries that are being transferred to inventory
         public List<ShoppingListPurchaseItemViewModel> Items { get; set; } = new List<ShoppingListPurchaseItemViewModel>();
 
         [ValidateNever]
@@ -20,10 +20,8 @@ namespace FoodManagementProject.Models
 
         [ValidateNever]
         public string UnitName { get; set; } = string.Empty;
-
         public decimal? Quantity { get; set; }
         public int? UnitId { get; set; }
         public DateOnly? ExpirationDate { get; set; }
-
     }
 }

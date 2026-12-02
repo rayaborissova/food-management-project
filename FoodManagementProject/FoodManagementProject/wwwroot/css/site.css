@@ -512,6 +512,14 @@ select.input {
     color: var(--ink-muted);
 }
 
+.user-row .shop-item__label {
+    flex: 1 1 60%;
+}
+
+.user-row .shop-item__amount {
+    overflow-wrap: anywhere;
+}
+
 .purchase-bar {
     align-items: center;
 }
@@ -2163,11 +2171,6 @@ a.summary-card .chip {
         font-size: 16px;
     }
 
-    .auth .auth-switch--inline:last-child {
-        margin-top: 16px;
-        padding-top: 0;
-    }
-
     .app__main:has(.topbar--guest) {
         padding-bottom: 0; /*guest have no tabbar, so no space needed for it*/
     }
@@ -2226,6 +2229,12 @@ a.summary-card .chip {
 
         .auth .password-rules {
             padding-left: 17px;
+        }
+
+
+        .auth .auth-switch--inline:last-child {
+            margin-top: 16px;
+            padding-top: 0;
         }
 
     .inv-actions {

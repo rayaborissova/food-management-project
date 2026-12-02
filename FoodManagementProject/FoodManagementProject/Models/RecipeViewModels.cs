@@ -56,7 +56,7 @@ namespace FoodManagementProject.Models
         public int Servings { get; set; }
         public int TotalMinutes { get; set; }
         public int IngredientCount { get; set; }
-        public int HaveCount { get; set; } // how many are present in the inevntory
+        public int HaveCount { get; set; } // how many are present in the inventory
         public DateTime DateUpdated { get; set; }
     }
 
@@ -68,7 +68,7 @@ namespace FoodManagementProject.Models
         // the ingredients currently available in the inventory
         public HashSet<int> OwnedIngredientIds { get; set; } = new();
 
-        // when a recipe is unpublishe, author can see why
+        // when a recipe is unpublished, author can see why
         public string? UnpublishNote { get; set; }
         public DateTime? UnpublishDate { get; set; }
 

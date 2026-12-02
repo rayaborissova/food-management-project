@@ -60,7 +60,10 @@
                 {
                     <a class="topbar__brand" asp-area="" asp-controller="Home" asp-action="Index">FreshY</a>
                     <a class="topbar__profile @(controller == "Profile" ? "is-active" : "")" asp-controller="Profile" asp-action="Index"><i class="ti ti-user" aria-hidden="true"></i><span class="visually-hidden">Profile</span></a>
-                }
+                    } else
+                    {
+                    <a class="topbar__brand" asp-controller="Account" asp-action="Login">FreshY</a>
+                    }
             </header>
             <div class="app__body">
                 @RenderBody()

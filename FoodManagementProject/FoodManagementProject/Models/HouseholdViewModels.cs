@@ -42,6 +42,4 @@ namespace FoodManagementProject.Models
         public CreateHouseholdViewModel Create { get; set; } = new();
         public JoinHouseholdViewModel Join { get; set; } = new();
     }
-
-
 }

@@ -64,7 +64,7 @@ document.querySelectorAll('input[type="password"]').forEach(function (input) {
         const show = input.type === "password";
         input.type = show ? "text" : "password";
         input.spellcheck = false;
-        button.querySelector("i").className = show ? "ti ti-eye-off" : "ti ti-eye"; // adding an eye icon for password show/hide
+        button.querySelector("i").className = show ? "ti ti-eye-off" : "ti ti-eye";
         button.setAttribute("aria-label", show ? "Hide password" : "Show password");
         button.setAttribute("aria-pressed", String(show));
     });
@@ -72,6 +72,7 @@ document.querySelectorAll('input[type="password"]').forEach(function (input) {
     wrapper.appendChild(button);
 });
 
+// must match the regex in the view models
 document.querySelectorAll(".password-rules").forEach(function (list) {
     const input = document.getElementById(list.dataset.for);
     if (!input) {
@@ -94,6 +95,6 @@ document.querySelectorAll(".password-rules").forEach(function (list) {
     }
 
     input.addEventListener("input", updateRules);
-    updateRules(); // so the sicks are rigth when the page reloads with an error
+    updateRules(); // so the sicks are right when the page reloads with an error
 
 });

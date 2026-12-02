@@ -7,7 +7,7 @@ namespace FoodManagementProject.Models
         public int IngredientBatchId { get; set; }
 
         [ValidateNever]
-        public string IngredientName { get; set; }
+        public string IngredientName { get; set; } = string.Empty;
         public decimal? Quantity { get; set; }
         public int? UnitId { get; set; }
         public DateOnly? ExpirationDate { get; set; }

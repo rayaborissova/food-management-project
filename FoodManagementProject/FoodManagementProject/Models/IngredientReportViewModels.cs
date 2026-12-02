@@ -39,7 +39,7 @@ namespace FoodManagementProject.Models
         [ValidateNever]
         public IngredientReport Report { get; set; } = null!;
 
-        // if another there is another open report about the same ingredient
+        // if there is another open report about the same ingredient
         [ValidateNever]
         public int OtherActiveReports { get; set; }
     }
@@ -50,5 +50,4 @@ namespace FoodManagementProject.Models
         public List<IngredientReport> Forwarded { get; set; } = new();
         public List<IngredientReport> Resolved { get; set; } = new();
     }
-
 }

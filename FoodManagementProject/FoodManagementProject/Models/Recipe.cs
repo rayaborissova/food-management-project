@@ -19,7 +19,7 @@
         public DateTime DateCreated { get; set; }
         public DateTime DateUpdated { get; set; }
 
-        public AppUser Author { get; set; } = null;
+        public AppUser Author { get; set; } = null!;
         public ICollection<RecipeIngredient> Ingredients { get; set; } = new List<RecipeIngredient>();
     }
 }

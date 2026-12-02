@@ -1,22 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using FoodManagementProject.Services;
-using Microsoft.CodeAnalysis.Host.Mef;
+﻿using FoodManagementProject.Services;
 
 namespace FoodManagementProject.Tests
 {
     public class IngredientNormalizerTests
     {
         [Fact]
-        public void Normalize_NameWitchCapitals_ReturnsLowercase()
+        public void Normalize_NameWithCapitals_ReturnsLowercase()
         {
             var result = IngredientNormalizer.Normalize("Chicken Breast");
             Assert.Equal("chicken breast", result);
         }
 
         [Fact]
-        public void NormalizeRemoveExtraSpaces()
+        public void Normalize_ExtraSpaces_CollapsesToOne()
         {
             var result = IngredientNormalizer.Normalize("   chicken     breast");
             Assert.Equal("chicken breast", result);
@@ -46,11 +42,10 @@ namespace FoodManagementProject.Tests
         [Fact]
         public void Normalize_SameNameDifferentCase_AreEqual ()
         {
-            var result = IngredientNormalizer.Normalize("Chicken Breast");
-            Assert.Equal("chicken breast", result);
+            var first = IngredientNormalizer.Normalize("CHICKEN BREAST");
+            var second = IngredientNormalizer.Normalize("Chicken Breast");
+            Assert.Equal(first, second);
         }
-
-
     }
 
 }

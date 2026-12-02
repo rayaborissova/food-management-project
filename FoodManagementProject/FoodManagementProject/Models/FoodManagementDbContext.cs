@@ -86,7 +86,7 @@ public partial class FoodManagementDbContext : DbContext
             entity.Property(e => e.UnitId).HasColumnName("unit_id");
             entity.Property(e => e.ExpirationDate).HasColumnName("expiration_date");
             entity.Property(e => e.Quantity).HasColumnName("quantity");
-            entity.Property(e => e.DateAdded).HasColumnName("date_added");
+            entity.Property(e => e.DateAdded).HasColumnName("date_added").HasColumnType("timestamp without time zone");
             entity.HasOne(e => e.Ingredient).WithMany(c => c.InventoryBatches).HasForeignKey(e => e.IngredientId); // stating inventory batch relationships
             entity.HasOne(e => e.Household).WithMany(c => c.InventoryBatches).HasForeignKey(e => e.HouseholdId);
             entity.HasOne(e => e.Unit).WithMany(c => c.InventoryBatches).HasForeignKey(e => e.UnitId);
@@ -271,7 +271,5 @@ public partial class FoodManagementDbContext : DbContext
             entity.HasOne(e => e.Reporter).WithMany().HasForeignKey(e => e.ReportedBy);
             entity.HasOne(e => e.Reviewer).WithMany().HasForeignKey(e => e.ReviewedBy);
         });
-
-
     }
 }

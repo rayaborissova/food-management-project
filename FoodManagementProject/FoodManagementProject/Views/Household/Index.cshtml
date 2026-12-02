@@ -10,12 +10,12 @@
     <!--messages and errors-->
     @if (TempData["HouseholdMessage"] is string message)
     {
-        <p role="status">@message</p>
+        <p class="notice" role="status">@message</p>
     }
 
     @if (TempData["HouseholdError"] is string error)
     {
-        <p class="form-errors" role="alert">@error</p>
+        <p class="notice notice--error" role="alert">@error</p>
     }
 
     <!--if not in a shared household-->
@@ -24,7 +24,7 @@
         <p class="page__lead">You are using your personal fridge. Create a shared household, or join one with an invite code.</p>
         
         <!--join form-->
-        <h2>Join with an invite code</h2>
+        <h2 class="page__section">Join with an invite code</h2>
         <form asp-controller="Household" asp-action="Join" method="post">
             <div class="field">
                 <label asp-for="Join.Code" class="field__label"></label>
@@ -35,7 +35,7 @@
 
 
         <!--create household-->
-        <h2>Create a shared household</h2>
+        <h2 class="page__section">Create a shared household</h2>
         <form asp-controller="Household" asp-action="Create" method="post">
             <div class="field">
                 <label asp-for="Create.Name" class="field__label"></label>
@@ -109,7 +109,7 @@
         </div>
 
         <!--button to leave household-->
-        <h2>Leave household</h2>
+        <h2 class="page__section">Leave household</h2>
         <p class="page__lead">You will return to your personal inventory and shopping list.</p>
         <form id="leave-form" asp-controller="Household" asp-action="Leave" method="post" data-last-member="@(Model.Members.Count == 1 ? "true" : "false")"> 
             <input type="hidden" id="confirm-delete" name="confirmDelete" value="false" />

@@ -7,10 +7,12 @@
 
     const lines = document.getElementById("recipe-lines");
     const emptyMessage = document.getElementById("recipe-lines-empty");
+    // copied into every new line of the dropdown
     const unitOptions = document.getElementById("unit-options");
     const searchInput = document.getElementById("ingredient-search");
     const results = document.getElementById("ingredient-results");
     const searchUrl = form.dataset.searchUrl;
+    // lines already in the recipe
     const initialLines = JSON.parse(document.getElementById("recipe-initial-lines").textContent || "[]");
 
     // the model binding needs the field names to count 0, 1, 2... without gaps
@@ -40,7 +42,7 @@
         const row = document.createElement("tr");
 
         const nameCell = document.createElement("td");
-        nameCell.textContent = line.ingredientName; // textContext keeps names from being read as html
+        nameCell.textContent = line.ingredientName; // textContent keeps names from being read as html
         const idInput = field("input", "IngredientId");
         idInput.type = "hidden";
         idInput.value = line.ingredientId;
@@ -114,6 +116,11 @@
             const response = await fetch(searchUrl + "?q=" + encodeURIComponent(query));
             const items = await response.json();
 
+            // a slower search can finish after a newer one, results are ignored
+            if (searchInput.value.trim() !== query) {
+                return;
+            }
+
             results.replaceChildren(...items.map(function (item) {
                 const li = document.createElement("li");
                 const button = document.createElement("button");
@@ -132,6 +139,7 @@
         }, 250);
     });
 
+    // enter in the search box would otherwise submit the whole recipe form
     searchInput.addEventListener("keydown", function (event) {
         if (event.key === "Enter") {
             event.preventDefault();

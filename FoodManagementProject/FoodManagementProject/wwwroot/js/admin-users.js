@@ -48,7 +48,7 @@
         }
     }
 
-    bindButtons(".inv-tab", "role", "role");
+    bindButtons(".inv-tab", "role", "role"); // wanted to achieve the same look
     bindButtons(".chip-filter", "status", "status");
 
     searchInput.addEventListener("input", function () {
@@ -57,4 +57,58 @@
     });
 
     render();
+
+    // same code as the fridge's in the inventory-index.js
+    // filter panel; bottom sheet on the phone and a dropdown on desktop
+    const filterPanel = document.getElementById("user-filters");
+    const filterOpen = document.getElementById("user-filter-open");
+    const phone = window.matchMedia("(max-width: 768px)");
+
+    function openFilters() {
+        // modal on phone (dark backdrop)
+        if (phone.matches) {
+            filterPanel.showModal();
+        } else {
+            filterPanel.show();
+        }
+        filterOpen.setAttribute("aria-expanded", "true");
+    }
+
+    function closeFilters() {
+        filterPanel.close();
+    }
+
+    filterPanel.addEventListener("close", function () {
+        filterOpen.setAttribute("aria-expanded", "false");
+    });
+
+    filterOpen.addEventListener("click", function () {
+        if (filterPanel.open) {
+            closeFilters();
+        } else {
+            openFilters();
+        }
+    });
+
+    filterPanel.querySelectorAll("[data-close-filter]").forEach(button => button.addEventListener("click", closeFilters));
+
+    // a tap on the backdrop lands on the dialog element
+    filterPanel.addEventListener("click", function (event) {
+        if (event.target === filterPanel) {
+            closeFilters();
+        }
+    });
+
+    // closing the desktop dropdown on pressing Escape key
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && filterPanel.open) {
+            closeFilters();
+        }
+    });
+
+    document.addEventListener("click", function (event) {
+        if (filterPanel.open && !phone.matches && !filterPanel.contains(event.target) && !filterOpen.contains(event.target)) {
+            closeFilters();
+        }
+    });
 })();

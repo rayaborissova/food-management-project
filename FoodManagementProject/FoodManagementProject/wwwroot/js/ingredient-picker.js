@@ -1,13 +1,13 @@
 ﻿(function () {
-    const page = document.querySelector("[data-storage-key]");
+    const page = document.querySelector("[data-storage-key]"); // serves both Add pages of the fridge and the shopping list, each has a storage key to remain separate
     if (!page) {
         return;
     }
 
     const storageKey = page.dataset.storageKey;
 
-    // reading the stored ingredient ids, and if nothing is selected, it returns empty
-    let selectedIds = JSON.parse(sessionStorage.getItem(storageKey) || "[]");
+    // the stored ingredient ids, or an empty list
+    let selectedIds = JSON.parse(sessionStorage.getItem(storageKey) || "[]"); // keeps ticks accross searches until the tab is closed or cleared from a successful save
 
     // finding all ingredient checkboxes displayed on the page
     const checkboxes = document.querySelectorAll('input[name="selectedIngredientIds"]');
@@ -18,10 +18,10 @@
     // finding the button that clears the selection
     const clearButton = document.getElementById("clear-selection");
 
-    //undo button
+    // undo button
     const undoButton = document.getElementById("undo-selection");
 
-    //review button
+    // review button
     const reviewButton = document.getElementById("review-selected");
 
     const reviewForm = document.getElementById("review-selected-form");
@@ -75,7 +75,7 @@
         });
     }
 
-    // whole row is a checkbox, except clicks on the checkbox itself
+    // clicking anywhere on the row toggles its checkbox 
     for (const checkbox of checkboxes) {
         const row = checkbox.closest("tr");
         if (!row) {
@@ -83,7 +83,7 @@
         }
 
         row.addEventListener("click", function (event) {
-            if (event.target.closest("a, input, label, button")) {
+            if (event.target.closest("a, input, label, button")) { // toggling undoes the click
                 return;
             }
             checkbox.checked = !checkbox.checked;
@@ -93,7 +93,7 @@
     }
 
 
-    // when the clear button ic clicked
+    // when the clear button is clicked
     clearButton.addEventListener("click", function () {
 
         selectionBeforeClear = [...selectedIds];
@@ -101,7 +101,7 @@
         // the remembered selection list is emptied
         selectedIds = [];
 
-        //storing the empty list and updating count to 0
+        // storing the empty list and updating count to 0
         saveSelection();
         undoButton.focus();
     });
@@ -112,7 +112,7 @@
         }
 
         selectedIds = selectionBeforeClear;
-        selectionBeforeClear = null;
+        selectionBeforeClear = null; // undo only works until the next change, ticking anything after the unclear will make the old selection unrecoverable
 
         saveSelection();
         clearButton.focus();

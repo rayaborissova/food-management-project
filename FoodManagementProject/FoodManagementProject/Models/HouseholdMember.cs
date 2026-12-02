@@ -8,6 +8,5 @@
         public DateTime DateJoined { get; set; }
         public AppUser User { get; set; } = null!;
         public Household Household { get; set; } = null!;
-
     }
 }

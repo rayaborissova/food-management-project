@@ -44,8 +44,5 @@
         public Recipe Recipe { get; set; } = null!;
         public AppUser Reporter { get; set; } = null!;
         public AppUser? Reviewer { get; set; }
-
     }
-
 }
-

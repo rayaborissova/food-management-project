@@ -2,9 +2,10 @@
 @{
     ViewData["Title"] = "Users";
     var roles = new[] { AppRoles.Regular, AppRoles.Moderator, AppRoles.Admin };
+    string RoleLabel(string role) => char.ToUpper(role[0]) + role[1..];
 }
 
-<div class="page page--wide">
+<div class="page">
     <h1 class="page__title">Users</h1>
 
     @if (TempData["AdminMessage"] is string message)
@@ -23,86 +24,88 @@
     else
     {
         <div class="inv-toolbar">
-            <div class="inv-tabs" role="group" aria-label="Filter by role">
-                <button type="button" class="inv-tab is-active" data-role="all" aria-pressed="true">All <span class="inv-count">@Model.Users.Count</span></button>
-                @foreach (var role in roles)
-                {
-                    <button type="button" class="inv-tab" data-role="@role" aria-pressed="false">@role <span class="inv-count">@Model.Users.Count(u => u.UserRole == role)</span></button>
-                }
-            </div>
-
-            <div class="inv-chips" role="group" aria-label="Filter by status">
-                <button type="button" class="chip-filter is-active" data-status="all" aria-pressed="true">All</button>
-                <button type="button" class="chip-filter" data-status="active" aria-pressed="false">Active (@Model.Users.Count(u => u.IsActive))</button>
-                <button type="button" class="chip-filter" data-status="inactive" aria-pressed="false">Deactivated (@Model.Users.Count(u => !u.IsActive))</button>
-            </div>
-
             <div class="inv-controls">
-                <input id="user-search" type="search" class="input" placeholder="Search by name or email" aria-label="Search users" autocomplete="off" />
+                <div class="search-box">
+                    <i class="ti ti-search" aria-hidden="true"></i>
+                    <input id="user-search" type="search" class="input" placeholder="Search by name or email" aria-label="Search users" autocomplete="off" />
+                </div>
+                <button type="button" class="tool-btn" id="user-filter-open" aria-haspopup="dialog" aria-controls="user-filters">
+                    <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>
+                    <span class="tool-btn__label">Filters</span>
+                </button>
             </div>
+
+            <dialog class="sheet" id="user-filters" aria-labelledby="user-filters-title">
+                <div class="sheet__body">
+                    <div class="sheet__head">
+                        <h2 class="sheet__title" id="user-filters-title">Filters</h2>
+                        <button type="button" class="icon-btn icon-btn--plain" data-close-filter aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button>
+                    </div>
+
+                    <div>
+                        <p class="sheet__label">Role</p>
+                        <div class="inv-tabs" role="group" aria-label="Filter by role">
+                            <button type="button" class="inv-tab is-active" data-role="all" aria-pressed="true">All <span class="inv-count">@Model.Users.Count</span></button>
+                            @foreach (var role in roles)
+                            {
+                                <button type="button" class="inv-tab" data-role="@role" aria-pressed="false">@RoleLabel(role) <span class="inv-count">@Model.Users.Count(u => u.UserRole == role)</span></button>
+                            }
+                        </div>
+                    </div>
+                    <div>
+                    <p class="sheet__label">Status</p>
+                    
+                        <div class="inv-chips" role="group" aria-label="Filter by status">
+                            <button type="button" class="chip-filter is-active" data-status="all" aria-pressed="true">All</button>
+                            <button type="button" class="chip-filter" data-status="active" aria-pressed="false">Active (@Model.Users.Count(u => u.IsActive))</button>
+                            <button type="button" class="chip-filter" data-status="inactive" aria-pressed="false">Deactivated (@Model.Users.Count(u => !u.IsActive))</button>
+                        </div>
+                    </div>
+
+                    <div class="sheet__foot">
+                        <button type="button" class="btn btn--primary" data-close-filter>Show results</button>
+                    </div>
+                </div>
+            </dialog>
 
             <p id="user-shown" class="inv-summary" aria-live="polite"></p>
         </div>
+        <ul class="shop-list">
+            @foreach (var user in Model.Users)
+            {
+                var isSelf = user.UserId == Model.CurrentUserId;
+                <li class="shop-item user-row" data-role="@user.UserRole" data-status="@(user.IsActive ? "active" : "inactive")" data-search="@((user.DisplayName + " " + user.Email).ToLowerInvariant())">
+                    <div class="shop-item__label">
+                        <span class="shop-item__name">@user.DisplayName@(isSelf ? " (you)" : "")</span>
+                        <span class="shop-item__amount">@user.Email · @RoleLabel(user.UserRole) · registered @user.DateCreated.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    <span class="chip chip--@(user.IsActive ? "ok" : "expired")">@(user.IsActive ? "Active" : "Deactivated")</span>
 
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Name</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Role</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Registered</th>
-                        <th scope="col">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var user in Model.Users)
+                    @if (!isSelf)
                     {
-                        var isSelf = user.UserId == Model.CurrentUserId;
-                        <tr class="user-row" data-role="@user.UserRole" data-status="@(user.IsActive ? "active" : "inactive")" data-search="@((user.DisplayName + " " + user.Email).ToLowerInvariant())">
-                            <td>@user.DisplayName@(isSelf ? " (you)" : "")</td>
-                            <td>@user.Email</td>
-                            <td>
-                                @if (isSelf)
+                        <form asp-controller="Admin" asp-action="ChangeRole" method="post" class="inline-form">
+                            <input type="hidden" name="id" value="@user.UserId" />
+                            <select name="role" class="input" aria-label="Role for @user.Email">
+                                @foreach (var role in roles)
                                 {
-                                    @user.UserRole
+                                    <option value="@role" selected="@(role == user.UserRole)">@RoleLabel(role)</option>
                                 }
-                                else
-                                {
-                                    <form asp-controller="Admin" asp-action="ChangeRole" method="post" class="inline-form">
-                                        <input type="hidden" name="id" value="@user.UserId" />
-                                        <select name="role" class="input" aria-label="Role for @user.Email">
-                                            @foreach (var role in roles)
-                                            {
-                                                <option value="@role" selected="@(role == user.UserRole)">@role</option>
-                                            }
-                                        </select>
-                                        <button type="submit" class="btn btn--outline btn--sm">Save</button>
-                                    </form>
-                                }
-                            </td>
-                            <td><span class="chip chip--@(user.IsActive ? "ok" : "expired")">@(user.IsActive ? "Active" : "Deactivated")</span></td>
-                            <td>@user.DateCreated.ToString("dd/MM/yyyy")</td>
-                            <td>
-                                @if (!isSelf)
-                                {
-                                    <div class="inline-form">
-                                        <form asp-controller="Admin" asp-action="SetActive" method="post" class="inline-form">
-                                            <input type="hidden" name="id" value="@user.UserId" />
-                                            <input type="hidden" name="active" value="@(user.IsActive ? "false" : "true")" />
-                                            <button type="submit" class="btn btn--outline btn--sm">@(user.IsActive ? "Deactivate" : "Reactivate")</button>
-                                        </form>
-                                        <a asp-controller="Admin" asp-action="Delete" asp-route-id="@user.UserId" class="btn btn--danger btn--sm">Delete</a>
-                                    </div>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                            </select>
+                            <button type="submit" class="btn btn--outline btn--sm">Save</button>
+                        </form>
 
+                        <div class="shop-item__actions">
+                            <form asp-controller="Admin" asp-action="SetActive" method="post" class="inline-form">
+                                <input type="hidden" name="id" value="@user.UserId" />
+                                <input type="hidden" name="active" value="@(user.IsActive ? "false" : "true")" />
+                                <button type="submit" class="btn btn--outline btn--sm">@(user.IsActive ? "Deactivate" : "Reactivate")</button>
+                            </form>
+                            <a asp-controller="Admin" asp-action="Delete" asp-route-id="@user.UserId" class="btn btn--danger btn--sm">Delete</a>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
         <p id="user-empty" class="empty-state" hidden>No users match your filters.</p>
     }
 

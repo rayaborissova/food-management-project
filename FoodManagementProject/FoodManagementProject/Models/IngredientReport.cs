@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Razor.Language.Intermediate;
-
-namespace FoodManagementProject.Models
+﻿namespace FoodManagementProject.Models
 {
     public class ReportStatuses 
     {
@@ -61,7 +59,5 @@ namespace FoodManagementProject.Models
 
         public AppUser? Resolver { get; set; }
         public Category? SuggestedCategory { get; set; }
-
     }
-
 }

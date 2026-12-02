@@ -14,7 +14,6 @@
     {
         public int IngredientId { get; set; }
         public string IngredientName { get; set; } = string.Empty;
-        public string Initial { get; set; } = string.Empty;
         public int CategoryId { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public string MetaText { get; set; } = string.Empty; // example Dairy · 2 batches · 1.5 l total
@@ -42,6 +41,4 @@
         public bool IsShared { get; set; }
         public int MemberCount { get; set; }
     }
-
-
 }

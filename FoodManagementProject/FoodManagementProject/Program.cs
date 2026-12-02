@@ -10,9 +10,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// Creating the connection with the test database
+// lives in user secrets
 var connectionString = builder.Configuration.GetConnectionString("FoodDbConnection")
-    ?? throw new InvalidOperationException("FoodDb connection not found."); // implementing an exception for possible error
+    ?? throw new InvalidOperationException("FoodDb connection not found.");  
 
 builder.Services.AddDbContext<FoodManagementDbContext>(options => options.UseNpgsql(connectionString));
 
@@ -24,7 +24,7 @@ if (!string.IsNullOrEmpty(builder.Configuration["Email:Host"]))
     builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 } else
 {
-    builder.Services.AddScoped<IEmailSender, LogEmailSender>();
+    builder.Services.AddScoped<IEmailSender, LogEmailSender>(); // for local development only
 }
 
 builder.Services.AddScoped<PasswordResetService>();
@@ -40,7 +40,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     options.Cookie.HttpOnly = true;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Lax; // protection against cross-site requests
-    options.ExpireTimeSpan = TimeSpan.FromHours(8); // authenitcation ticket valid for eigth hours
+    options.ExpireTimeSpan = TimeSpan.FromHours(8); // authentication ticket valid for eight hours
     options.SlidingExpiration = true; // allowing to extend the login period
     options.Events.OnValidatePrincipal = AuthCookieEvents.ValidateAsync;
 });

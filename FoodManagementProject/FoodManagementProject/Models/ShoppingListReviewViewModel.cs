@@ -9,7 +9,6 @@ namespace FoodManagementProject.Models
         // will use this to build a dropdown
         [ValidateNever]
         public List<Unit> AvailableUnits { get; set; } = new List<Unit>();
-
     }
 
     // holding the selected ingredient and its details
@@ -19,9 +18,7 @@ namespace FoodManagementProject.Models
 
         [ValidateNever]
         public string IngredientName { get; set; } = string.Empty; // later populate from the database
-
         public decimal? Quantity { get; set; } // quantity is optional as for mass uploading it will be a tedious process; user can edit it later
-
         public int? UnitId { get; set; }
     }
 }
