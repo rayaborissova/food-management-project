@@ -1,14 +1,14 @@
 @model FoodManagementProject.Models.InventoryEditViewModel
 
 @{
-    ViewData["Title"] = "Edit inventory";
+    ViewData["Title"] = "Edit batch";
 }
 
 <div class="page">
-    <h1 class="page__title">Edit inventory</h1>
+    <a asp-action="Index" class="back-link">Back to fridge</a>
+    <h1 class="page__title">Edit batch</h1>
 
-    <p class="page__lead">Editing: <strong>@Model.IngredientName</strong></p>
-    <p>Enter both quantity and unit, or leave both empty. Expiration date is optional.</p>
+    <p class="page__lead">Editing: <strong>@Model.IngredientName</strong>. Enter both quantity and unit, or leave both empty. Expiration date is optional.</p>
 
     <form asp-controller="Inventory" asp-action="Edit" asp-route-ingredientbatchid="@Model.IngredientBatchId" method="post">
         <div asp-validation-summary="All" class="form-errors"></div>
@@ -17,32 +17,34 @@
         <div class="field">
             <label asp-for="Quantity" class="field__label">Quantity</label>
 
-            <input asp-for="Quantity" type="number" min="0.01" step="any" class="input" />
+            <input asp-for="Quantity" type="number" min="0.01" step="any" inputmode="decimal" class="input input--full" />
         </div>
 
         <div class="field">
             <label asp-for="UnitId" class="field__label">Unit</label>
 
-            <select asp-for="UnitId" class="input">
-                <option value="">Not specified</option>
+            <div class="select-box">
+                <select asp-for="UnitId" class="input input--full">
+                    <option value="">Not specified</option>
 
-                @foreach (var unit in Model.AvailableUnits)
-                {
-                    <option value="@unit.UnitId">@unit.UnitName</option>
-                }
-            </select>
+                    @foreach (var unit in Model.AvailableUnits)
+                    {
+                        <option value="@unit.UnitId">@unit.UnitName</option>
+                    }
+                </select>
+                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+            </div>
         </div>
 
         <div class="field">
             <label asp-for="ExpirationDate" class="field__label">Expiration date</label>
 
-            <input asp-for="ExpirationDate" type="date" class="input" />
+            <input asp-for="ExpirationDate" type="date" class="input input--full" />
         </div>
 
+        <div class="form-actions">
         <button type="submit" class="btn btn--primary">Save changes</button>
+        <a asp-action="Index" class="btn btn--outline">Cancel</a>
+        </div>
     </form>
-
-    <div>
-        <a asp-action="Index" class="back-link">Back to Inventory</a>
-    </div>
 </div>

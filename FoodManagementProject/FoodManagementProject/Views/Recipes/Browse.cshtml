@@ -20,14 +20,15 @@
     <form asp-controller="Recipes" asp-action="Browse" method="get" class="search">
         <label class="search-box">
             <i class="ti ti-search" aria-hidden="true"></i>
-            <input type="search" name="search" value="@ViewData["Search"]" class="input" placeholder="Search recipes" aria-label="Search recipes"/>
+            <input type="search" name="search" value="@ViewData["Search"]" class="input" placeholder="Search recipes" aria-label="Search recipes" />
         </label>
     </form>
 
     @if (!Model.Any())
     {
         <p class="empty-state">@(string.IsNullOrEmpty(ViewData["Search"] as string) ? "No public recipes yet." : "No recipes match your search.")</p>
-    } else
+    }
+    else
     {
         <ul class="recipe-grid">
             @foreach (var recipe in Model)

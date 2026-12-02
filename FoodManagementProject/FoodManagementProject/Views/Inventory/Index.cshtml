@@ -1,9 +1,8 @@
 @model FoodManagementProject.Models.InventoryIndexViewModel
 
 @{
-    ViewData["Title"] = "Inventory";
+    ViewData["Title"] = "Fridge";
 }
-
 
 <div class="page">
 
@@ -21,34 +20,33 @@
         }
     </p>
 
-    <!--message to be displayed after a sucessful save-->
+    <!--message to be displayed after a successful save-->
     @if (TempData["InventorySuccess"] is string successMessage)
     {
-        <p role="status">@successMessage</p>
+        <p class="notice" role="status">@successMessage</p>
         <script>
-            sessionStorage.removeItem("inventorySelectedIngredientsIds")
+                sessionStorage.removeItem("inventorySelectedIngredientsIds");
         </script>
     }
 
     @if (TempData["InventoryPurchaseSuccess"] is string purchaseMessage)
     {
-        <p role="status">@purchaseMessage</p>
+        <p class="notice" role="status">@purchaseMessage</p>
     }
 
     @if (TempData["InventoryMessage"] is string inventoryMessage)
     {
-        <p role="status">@inventoryMessage</p>
+        <p class="notice" role="status">@inventoryMessage</p>
     }
 
     <p class="inv-actions">
-        <a asp-controller="Inventory" asp-action="Add" class="btn btn--primary">Add Ingredients</a>
+        <a asp-controller="Inventory" asp-action="Add" class="btn btn--primary">Add ingredients</a>
         <a asp-controller="ShoppingList" asp-action="Index" class="btn btn--outline">Shopping list</a>
     </p>
 
-
     @if (!Model.Groups.Any())
     {
-        <p class="empty-state">Your inventory is empty. Add ingredients to get started.</p>
+        <p class="empty-state">Your fridge is empty. Add ingredients to get started.</p>
     }
     else
     {
@@ -83,7 +81,6 @@
                     <i class="ti ti-checkbox" aria-hidden="true"></i>
                 </button>
             </div>
-        
 
             <p id="inv-shown" class="inv-summary" aria-live="polite"></p>
 
@@ -136,9 +133,9 @@
             {
                 <li class="inv-item inv-item--@group.Status" data-category="@group.CategoryId" data-category-name="@group.CategoryName" data-status="@group.Status" data-name="@group.IngredientName.ToLowerInvariant()"
                     data-search="@((group.IngredientName + " " + group.CategoryName).ToLowerInvariant())" data-days="@group.SortDays">
-                    
+
                     @{
-                        var single = group.Batches.Count() == 1;
+                        var single = group.Batches.Count == 1;
                         var first = group.Batches.First();
                     }
 
@@ -175,7 +172,7 @@
                             </details>
                         </span>
                     </div>
-                    
+
                     @if (!single)
                     {
                         <ul class="inv-batch-list" id="batches-@group.IngredientId" hidden>
@@ -206,14 +203,16 @@
                 <button type="submit" class="btn btn--sage btn--sm" data-needs-selection disabled>Add to shopping list</button>
             </form>
 
-            <form asp-controller="Inventory" asp-action="RemoveIngredients" method="post" data-confirm="Remove the selected ingredients, with all their batches, from yout inventory?">
+            <form asp-controller="Inventory" asp-action="RemoveIngredients" method="post" data-confirm="Remove the selected ingredients, with all their batches, from your fridge?">
                 <button type="submit" class="btn btn--danger btn--sm" data-needs-selection disabled>Remove</button>
             </form>
         </div>
-
     }
 </div>
-<script src="~/js/inventory-index.js" asp-append-version="true" defer></script>
+
+@section Scripts {
+    <script src="~/js/inventory-index.js" asp-append-version="true" defer></script>
+}
 
 @functions {
     static string CategoryIcon(string name)
@@ -231,7 +230,7 @@
         if (n.Contains("herb") || n.Contains("spice")) return "ti-leaf";
         if (n.Contains("oil") || n.Contains("fat")) return "ti-droplet";
         if (n.Contains("condiment")) return "ti-bottle";
-        if (n.Contains("drink") || n.Contains("bevarage")) return "ti-cup";
+        if (n.Contains("drink") || n.Contains("beverage")) return "ti-cup";
         if (n.Contains("legume")) return "ti-plant";
 
         return "ti-tools-kitchen-2";

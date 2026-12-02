@@ -5,7 +5,7 @@
 }
 
 <div class="page">
-    <h1 class="page__title">Shopping List</h1>
+    <h1 class="page__title">Shopping list</h1>
     <p class="page__lead">Check off ingredients as you shop</p>
 
     <a asp-controller="ShoppingList" asp-action="Add" class="btn btn--primary shop-add">Add ingredients</a>
@@ -35,7 +35,7 @@
     }
     else
     {
-        @foreach (var categoryGroup in Model.GroupBy(item => item.Ingredient.Category.CategoryName).OrderBy(group => group.Key))
+        @foreach (var categoryGroup in Model.GroupBy(item => item.Ingredient.Category?.CategoryName ?? "Other").OrderBy(group => group.Key))
         {
             <section class="category-group">
                 <h2 class="category-group__title">@categoryGroup.Key</h2>
@@ -53,14 +53,14 @@
                                     }
                                     @if (item.Unit != null)
                                     {
-                                        <text> @item.Unit.UnitName</text>
+                                        <text> @item.Unit.Abbreviation</text>
                                     }
                                 </span>
                             </label>
 
                             <div class="shop-item__actions">
-                                <a asp-controller="ShoppingList" asp-action="Edit" asp-route-id="@item.ShoppingListItemId" class="icon-btn icon-btn--soft" aria-label="Edit"><i class="ti ti-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit @item.Ingredient.IngredientName</span></a>
-                                <a asp-controller="ShoppingList" asp-action="Delete" asp-route-id="@item.ShoppingListItemId" class="icon-btn icon-btn--danger" aria-label="Remove"><i class="ti ti-trash" aria-hidden="true"></i><span class="visually-hidden">Remove @item.Ingredient.IngredientName</span></a>
+                                <a asp-controller="ShoppingList" asp-action="Edit" asp-route-id="@item.ShoppingListItemId" class="icon-btn icon-btn--soft"><i class="ti ti-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit @item.Ingredient.IngredientName</span></a>
+                                <a asp-controller="ShoppingList" asp-action="Delete" asp-route-id="@item.ShoppingListItemId" class="icon-btn icon-btn--danger"><i class="ti ti-trash" aria-hidden="true"></i><span class="visually-hidden">Remove @item.Ingredient.IngredientName</span></a>
                             </div>
                         </li>
                     }

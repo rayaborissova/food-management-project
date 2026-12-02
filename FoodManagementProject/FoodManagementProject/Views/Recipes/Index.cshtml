@@ -30,7 +30,6 @@
                 <a asp-controller="Recipes" asp-action="Browse" class="btn btn--outline">Browse recipes</a>
             </div>
         </div>
-        <p class="empty-state">You haven't added any recipes yet.</p>
     }
     else
     {
@@ -40,9 +39,9 @@
                 var ratio = recipe.IngredientCount == 0 ? 0 : recipe.HaveCount * 100 / recipe.IngredientCount;
                 var complete = recipe.IngredientCount > 0 && recipe.HaveCount == recipe.IngredientCount;
                 var meta = new List<string>();
-                if (recipe.Servings is > 0) meta.Add($"{recipe.Servings} servings");
+                if (recipe.Servings is > 0) meta.Add($"{recipe.Servings} {(recipe.Servings == 1 ? "serving" : "servings")}");
                 if (recipe.TotalMinutes > 0) meta.Add($"{recipe.TotalMinutes} min");
-                meta.Add($"{recipe.IngredientCount} ingredients");
+                meta.Add($"{recipe.IngredientCount} {(recipe.IngredientCount == 1 ? "ingredient" : "ingredients")}");
 
                 <li>
                     <a asp-controller="Recipes" asp-action="Details" asp-route-id="@recipe.RecipeId" class="recipe-card">

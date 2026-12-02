@@ -5,24 +5,20 @@
 }
 
 <div class="page">
-
+    <a asp-controller="ShoppingList" asp-action="Index" class="back-link">Back to shopping list</a>
     <h1 class="page__title">Remove item</h1>
    
-    <p class="page__lead">Remove this item from your shopping list? Your inventory would not be changed</p>
-    <dl class="details-list">
+    <p class="page__lead">Remove this item from your shopping list? Your fridge would not be changed.</p>
+    <dl class="details-list card details-card">
         <dt>Ingredient</dt>
         <dd>@Model.Ingredient.IngredientName</dd>
 
-        <dt>Quantity</dt>
-        <dd>@(Model.Quantity.HasValue ? Model.Quantity.Value.ToString("0.##") : "Not specified")</dd>
-
-        <dt>Unit</dt>
-        <dd>@(Model.Unit?.UnitName ?? "Not specified")</dd>
+        <dt>Amount</dt>
+        <dd>@(Model.Quantity.HasValue ? $"{Model.Quantity.Value:0.##} {Model.Unit?.Abbreviation}" : "Not specified")</dd>
     </dl>
 
-    <form asp-controller="ShoppingList" asp-action="Delete" asp-route-id="@Model.ShoppingListItemId" method="post">
-        <button type="submit" class="btn btn--danger-solid">Remove item</button>
+    <form asp-controller="ShoppingList" asp-action="Delete" asp-route-id="@Model.ShoppingListItemId" method="post" class="form-actions">
+        <button type="submit" class="btn btn--danger-solid">Remove</button>
+        <a asp-controller="ShoppingList" asp-action="Index" class="btn btn--outline">Cancel</a>
     </form>
-
-    <a asp-controller="ShoppingList" asp-action="Index" class="back-link">Cancel</a>
 </div>

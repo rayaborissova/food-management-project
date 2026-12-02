@@ -4,44 +4,34 @@
     ViewData["Title"] = "Report history";
 }
 
-<div class="page page--wide">
+<div class="page">
+    <a asp-controller="Moderation" asp-action="Reports" class="back-link">Ingredient reports</a>
+
     <h1 class="page__title">Report history</h1>
 
     @if (!Model.Any())
     {
         <p class="empty-state">No reports have been handled yet.</p>
-    } else
-    {
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Ingredient</th>
-                        <th scope="col">Reason</th>
-                        <th scope="col">Reported by</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Handled by</th>
-                        <th scope="col">Date</th>
-                        <th scope="col">Note</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var report in Model)
-                    {
-                        <tr>
-                            <td>@report.Ingredient.IngredientName</td>
-                            <td>@ReportReasons.Label(report.Reason)</td>
-                            <td>@report.Reporter.DisplayName</td>
-                            <td><span class="status status--@report.ReportStatus">@report.ReportStatus</span></td>
-                            <td>@(report.Reviewer?.DisplayName ?? "Removed account")</td>
-                            <td>@report.DateReviewed?.ToString("dd/MM/yyyy")</td>
-                            <td>@report.ReviewNote</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
     }
+    else
+    {
+        <ul class="shop-list">
+            @foreach (var report in Model)
+            {
+                <li class="shop-item shop-item--stack">
+                    <div class="shop-item__label">
+                        <span class="shop-item__name">@report.Ingredient.IngredientName</span>
+                        <span class="shop-item__amount">@ReportReasons.Label(report.Reason) · reported by @report.Reporter.DisplayName</span>
+                        <span class="shop-item__amount">Handled by @(report.Reviewer?.DisplayName ?? "removed account") · @report.DateReviewed?.ToString("dd/MM/yyyy")</span>
+                        @if (!string.IsNullOrWhiteSpace(report.ReviewNote))
+                        {
+                            <span class="shop-item__amount">Note: @report.ReviewNote</span>
+                        }
 
-    <a asp-controller="Moderation" asp-action="Index" class="back-link">Back to the queue</a>
+                    </div>
+                    <span class="status status--@report.ReportStatus">@report.ReportStatus</span>
+                </li>
+            }
+        </ul>
+    }
 </div>

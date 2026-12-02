@@ -1,28 +1,20 @@
 ﻿@model List<FoodManagementProject.Models.IngredientRequest>
 
 @{
-    ViewData["Title"] = "Moderation";
+    ViewData["Title"] = "Ingredient suggestions";
 }
 
-<div class="page page--wide">
+<div class="page">
     <h1 class="page__title">Ingredient suggestions</h1>
-    
+
     @if (TempData["ModerationMessage"] is string message)
     {
-        <p role="status">@message</p>
+        <p class="notice" role="status">@message</p>
     }
     @if (TempData["ModerationError"] is string error)
     {
-        <p class="form-errors" role="alert">@error</p>
+        <p class="notice notice--error" role="alert">@error</p>
     }
-
-    <p>
-        <a asp-controller="Moderation" asp-action="History">Suggestion history</a>
-        · <a asp-controller="Moderation" asp-action="Reports">Ingredient reports (@ViewData["OpenReports"])</a>
-        · <a asp-controller="Moderation" asp-action="ReportHistory">Report history</a>
-        <!--recipe reports?-->
-
-    </p>
 
     @if (!Model.Any())
     {
@@ -30,32 +22,25 @@
     }
     else
     {
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Ingredient</th>
-                        <th scope="col">Suggested by</th>
-                        <th scope="col">Suggested category</th>
-                        <th scope="col">Note</th>
-                        <th scope="col">Sent</th>
-                        <th scope="col"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var request in Model)
-                    {
-                        <tr>
-                            <td>@request.RequestedName</td>
-                            <td>@request.Requester.DisplayName</td>
-                            <td>@(request.SuggestedCategory?.CategoryName ?? "Not specified")</td>
-                            <td>@request.Note</td>
-                            <td>@request.DateCreated.ToString("dd/MM/yyyy")</td>
-                            <td><a asp-controller="Moderation" asp-action="Review" asp-route-id="@request.RequestId" class="btn btn--primary btn--sm">Review</a></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <ul class="shop-list">
+            @foreach (var request in Model)
+            {
+                <li class="shop-item shop-item--stack">
+                    <div class="shop-item__label">
+                        <span class="shop-item__name">@request.RequestedName</span>
+                        <span class="shop-item__amount">@(request.SuggestedCategory?.CategoryName ?? "No category") · by @request.Requester.DisplayName · sent @request.DateCreated.ToString("dd/MM/yyyy")</span>
+                        @if (!string.IsNullOrWhiteSpace(request.Note))
+                        {
+                            <span class="shop-item__amount">Note: @request.Note</span>
+                        }
+                    </div>
+                    <div class="shop-item__actions">
+                        <a asp-controller="Moderation" asp-action="Review" asp-route-id="@request.RequestId" class="btn btn--primary btn--sm">Review</a>
+                    </div>
+                </li>
+            }
+        </ul>
     }
+
+    <p class="recipe-footer-link"><a asp-controller="Moderation" asp-action="History">Past decisions</a></p>
 </div>

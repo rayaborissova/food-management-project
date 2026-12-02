@@ -4,7 +4,7 @@
     ViewData["Title"] = "Recipe reports";
 }
 
-<div class="page page--wide">
+<div class="page">
     <h1 class="page__title">Recipe reports</h1>
 
     @if (TempData["ModerationMessage"] is string message)
@@ -21,34 +21,23 @@
         <p class="empty-state">No reports are waiting for review.</p>
     } else
     {
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Recipe</th>
-                        <th scope="col">Author</th>
-                        <th scope="col">Reason</th>
-                        <th scope="col">Reported by</th>
-                        <th scope="col">Waiting</th>
-                        <th scope="col"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var report in Model)
-                    {
-                        <tr>
-                            <td>@report.Recipe.Title</td>
-                            <td>@report.Recipe.Author.DisplayName</td>
-                            <td>@RecipeReportReasons.Label(report.Reason)</td>
-                            <td>@report.Reporter.DisplayName</td>
-                            <td>@((int)(DateTime.UtcNow - report.DateCreated).TotalDays) days</td>
-                            <td><a asp-controller="Moderation" asp-action="ReviewRecipeReport" asp-route-id="@report.ReportId" class="btn btn--primary btn--sm">Review</a></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <ul class="shop-list">
+            @foreach (var report in Model)
+            {
+                var days = (int)(DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified) - report.DateCreated).TotalDays;
+                <li class="shop-item shop-item--stack">
+                    <div class="shop-item__label">
+                        <span class="shop-item__name">@report.Recipe.Title</span>
+                        <span class="shop-item__amount">by @report.Recipe.Author.DisplayName · @RecipeReportReasons.Label(report.Reason)</span>
+                        <span class="shop-item__amount">Reported by @report.Reporter.DisplayName · waiting @days @(days == 1 ? "day" : "days")</span>
+                    </div>
+                    <div class="shop-item__actions">
+                    <a asp-controller="Moderation" asp-action="ReviewRecipeReport" asp-route-id="@report.ReportId" class="btn btn--primary btn--sm">Review</a>
+                    </div>
+                </li>
+            }
+        </ul>
     }
     
-    <a asp-controller="Moderation" asp-action="Dashboard" class="back-link">Back to the dashboard</a>
+    <p class="recipe-footer-link"><a asp-controller="Moderation" asp-action="RecipeReportHistory">Report history</a></p>
 </div>

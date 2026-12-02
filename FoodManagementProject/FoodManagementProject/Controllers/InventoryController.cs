@@ -170,7 +170,7 @@ public class InventoryController : HouseholdControllerBase
             return View("Review", model);
         }
 
-        var dateAdded = DateTime.UtcNow;
+        var dateAdded = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
 
         // creating a new entry per submitted review item; assigning the user household
         var batches = model.Items.Select(item => new InventoryBatch

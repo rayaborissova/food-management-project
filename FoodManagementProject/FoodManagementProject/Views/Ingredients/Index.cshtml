@@ -5,7 +5,6 @@
 }
 
 <div class="page">
-
     <div class="page-head">
         <h1 class="page__title">Ingredients</h1>
         <a asp-action="Create" class="btn btn--primary btn--sm"><i class="ti ti-plus" aria-hidden="true"></i>New</a>
@@ -27,7 +26,7 @@
 
     @if (!Model.Any())
     {
-        <p class="empty-state">No ingredients found</p>
+        <p class="empty-state">No ingredients found.</p>
     }
     else
     {
@@ -36,53 +35,15 @@
             {
                 <li class="shop-item shop-item--stack">
                     <div class="shop-item__label">
-                        <a"
-                        <span class="shop-item__name">@report.Ingredient.IngredientName</span>
-                        <span class="shop-item__amount">@ReportReasons.Label(report.Reason) · sent @report.DateCreated.ToString("dd/MM/yyyy")</span>
-                        @if (teamNote != null)
-                        {
-                            <span class="shop-item__amount">Note from the team: @teamNote</span>
-                        }
+                        <a asp-action="Details" asp-route-id="@item.IngredientId" class="shop-item__name household-link">@item.IngredientName</a>
+                        <span class="shop-item__amount">@(item.Category?.CategoryName ?? "No category") · @(item.Status ?? "No status")</span>
                     </div>
-                    <span class="status status--@report.ReportStatus">@StatusText(report)</span>
-                    @if (report.ReportStatus == ReportStatuses.Open)
-                    {
-                        <div class="shop-item__actions">
-                            <form asp-controller="IngredientReports" asp-action="Cancel" asp-route-id="@report.ReportId" method="post" class="inline-form">
-                                <button type="submit" class="btn btn--outline btn--sm">Withdraw</button>
-                            </form>
-                        </div>
-                    }
+                    <div class="shop-item__actions">
+                        <a asp-action="Edit" asp-route-id="@item.IngredientId" class="btn btn--outline btn--sm">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@item.IngredientId" class="btn btn--danger btn--sm">Delete</a>
+                    </div>
                 </li>
             }
         </ul>
-
     }
-    @foreach (var item in Model)
-    {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Category.CategoryName) <!--to display category names instead of id-->
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IngredientName)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IngredientNameNormalized)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IngredientSource)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Status)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.IngredientId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.IngredientId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.IngredientId">Delete</a>
-            </td>
-        </tr>
-    }
-</tbody>
-</table>
 </div>

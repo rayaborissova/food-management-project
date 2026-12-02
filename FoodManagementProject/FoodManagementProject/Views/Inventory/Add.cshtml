@@ -1,12 +1,12 @@
 ﻿@model IEnumerable<FoodManagementProject.Models.Ingredient>
 
 @{
-    ViewData["Title"] = "Add Ingredients";
+    ViewData["Title"] = "Add ingredients";
 }
 
 <div class="page page--picker" data-storage-key="inventorySelectedIngredientsIds">
-    <h1 class="page__title">Add Ingredients</h1>
-    <p class="page__lead"> Search for ingredients and select the ones you have.</p>
+    <h1 class="page__title">Add ingredients</h1>
+    <p class="page__lead">Search for ingredients and select the ones you have.</p>
 
     <form asp-controller="Inventory" asp-action="Add" method="get" class="search">
         <label for="ingredient-search" class="field__label">
@@ -76,7 +76,6 @@
             <button type="submit" id="review-selected" class="btn btn--primary" disabled>Review selected</button>
         </form>
     </div>
-
 </div>
 @section Scripts {
     <script src="~/js/ingredient-picker.js" asp-append-version="true"></script>

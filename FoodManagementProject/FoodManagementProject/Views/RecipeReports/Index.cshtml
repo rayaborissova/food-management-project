@@ -15,17 +15,18 @@
     ViewData["Title"] = "My recipe reports";
 }
 
-<div class="page page--wide">
+<div class="page">
+    <a asp-controller="Recipes" asp-action="Index" class="back-link">My recipes</a>
     <h1 class="page__title">My recipe reports</h1>
 
     @if (TempData["RecipeReportMessage"] is string message)
     {
-        <p role="status">@message</p>
+        <p class="notice" role="status">@message</p>
     }
 
     @if (TempData["RecipeReportError"] is string error)
     {
-        <p class="form-errors" role="alert">@error</p>
+        <p class="notice notice--error" role="alert">@error</p>
     }
 
     <p class="page__lead">Reports you sent about other people's public recipes</p>
@@ -33,43 +34,34 @@
     @if (!Model.Any())
     {
         <p class="empty-state">You haven't sent any reports yet.</p>
-    } else
-    {
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Recipe</th>
-                        <th scope="col">Reason</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Note from the team</th>
-                        <th scope="col">Sent</th>
-                        <th scope="col"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var report in Model)
-                    {
-                        <tr>
-                            <td>@report.Recipe.Title</td>
-                            <td>@RecipeReportReasons.Label(report.Reason)</td>
-                            <td><span class="status status--@report.ReportStatus">@StatusText(report)</span></td>
-                            <td>@(report.ReviewNote)</td>
-                            <td>@report.DateCreated.ToString("dd/MM/yyyy")</td>
-                            <td>
-                                @if (report.ReportStatus == RecipeReportStatuses.Open)
-                                {
-                                    <form asp-controller="RecipeReports" asp-action="Cancel" asp-route-id="@report.ReportId" method="post" class="inline-form">
-                                        <button type="submit" class="btn btn--outline btn--sm">Withdraw</button>
-                                    </form>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
     }
+    else
+    {
+        <ul class="shop-list">
+            @foreach (var report in Model)
+            {
+                <li class="shop-item shop-item--stack">
+                    <div class="shop-item__label">
+                        <span class="shop-item__name">@report.Recipe.Title</span>
+                        <span class="shop-item__amount">@RecipeReportReasons.Label(report.Reason) · sent @report.DateCreated.ToString("dd/MM/yyyy")</span>
+                        @if (!string.IsNullOrWhiteSpace(report.ReviewNote))
+                        {
+                            <span class="shop-item__amount">Note from the team: @report.ReviewNote</span>
+                        }
+                    </div>
+                    <span class="status status--@report.ReportStatus">@StatusText(report)</span>
 
-    <a asp-controller="Recipes" asp-action="Index" class="back-link">My recipes</a>
+                    @if (report.ReportStatus == RecipeReportStatuses.Open)
+                    {
+                        <div class="shop-item__actions">
+                            <form asp-controller="RecipeReports" asp-action="Cancel" asp-route-id="@report.ReportId" method="post" class="inline-form">
+                                <button type="submit" class="btn btn--outline btn--sm">Withdraw</button>
+                            </form>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
 </div>
+

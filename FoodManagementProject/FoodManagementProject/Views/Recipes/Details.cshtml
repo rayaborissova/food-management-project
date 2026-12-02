@@ -6,11 +6,12 @@
 }
 
 <div class="page">
+    <a asp-controller="Recipes" asp-action="Index" class="back-link">Recipes</a>
     <h1 class="page__title">@recipe.Title</h1>
 
     @if (Model.UnpublishNote != null)
     {
-        <p class="form-errors" role="status">
+        <p class="notice notice--error" role="status">
             A moderator made this recipe private on @Model.UnpublishDate?.ToString("dd/MM/yyyy"): @Model.UnpublishNote
             If you publish it again, it can be reported again.
         </p>
@@ -18,7 +19,7 @@
 
     @if (TempData["RecipeMessage"] is string message)
     {
-        <p role="status">@message</p>
+        <p class="notice" role="status">@message</p>
     }
 
     <p class="page__lead">
@@ -43,7 +44,7 @@
         <a asp-controller="RecipeReports" asp-action="Create" asp-route-recipeId="@recipe.RecipeId" class="report-link">Report this recipe</a>
     }
 
-    <h2>Ingredients</h2>
+    <h2 class="page__section">Ingredients</h2>
 
     <p>
         <span class="chip chip--@(Model.MissingCount == 0 ? "ok" : "soon")">You have @Model.HaveCount of @recipe.Ingredients.Count ingredients</span>
@@ -52,7 +53,7 @@
     @if (Model.MissingCount > 0)
     {
         <form asp-controller="Recipes" asp-action="AddMissingToShoppingList" asp-route-id="@recipe.RecipeId" method="post">
-            <button type="submit" class="btn btn--sage">Add the @Model.MissingCount missing ingredients to my shopping list</button>
+            <button type="submit" class="btn btn--sage">Add the @Model.MissingCount missing @(Model.MissingCount == 1 ? "ingredient" : "ingredients") to shopping list</button>
         </form>
     }
 
@@ -68,15 +69,13 @@
                 @line.Ingredient.IngredientName
                 @if (!string.IsNullOrWhiteSpace(line.Note))
                 {
-                    <span class="page__lead">(@line.Note)</span>
+                    <span class="inv-meta">(@line.Note)</span>
                 }
                 <span class="chip chip--@(have ? "ok" : "expired")">@(have ? "in your fridge" : "missing")</span>
             </li>
         }
     </ul>
 
-    <h2>Instructions</h2>
+    <h2 class="page__section">Instructions</h2>
     <p class="instructions">@recipe.Instructions</p>
-
-    <a asp-controller="Recipes" asp-action="Index" class="back-link">My recipes</a>
 </div>

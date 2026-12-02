@@ -4,86 +4,72 @@
     ViewData["Title"] = "Reported ingredients";
 }
 
-<div class="page page--wide">
+<div class="page">
     <h1 class="page__title">Reported ingredients</h1>
 
     @if (TempData["ReportAdminMessage"] is string message)
     {
-        <p role="status">@message</p>
+        <p class="notice" role="status">@message</p>
     }
 
     @if (TempData["ReportAdminError"] is string error)
     {
-        <p class="form-errors" role="alert">@error</p>
+        <p class="notice notice--error" role="alert">@error</p>
     }
 
-    <h2>Waiting for you (@Model.Forwarded.Count)</h2>
+    <h2 class="page__section">Waiting for you (@Model.Forwarded.Count)</h2>
 
     @if (!Model.Forwarded.Any())
     {
         <p class="empty-state">No confirmed reports are waiting.</p>
-    } else
+    }
+    else
     {
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Ingredient</th>
-                        <th scope="col">Category</th>
-                        <th scope="col">Reason</th>
-                        <th scope="col">Moderator's note</th>
-                        <th scope="col">Waiting</th>
-                        <th scope="col"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var report in Model.Forwarded)
-                    {
-                        <tr>
-                            <td>@report.Ingredient.IngredientName</td>
-                            <td>@report.Ingredient.Category?.CategoryName</td>
-                            <td>@ReportReasons.Label(report.Reason)</td>
-                            <td>@report.ReviewNote</td>
-                            <td>@((int)(DateTime.UtcNow - (report.DateReviewed ?? report.DateCreated)).TotalDays) days</td>
-                            <td><a asp-controller="ReportedIngredients" asp-action="Resolve" asp-route-id="@report.ReportId" class="btn btn--promary btn--sm">Open</a></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <ul class="shop-list">
+            @foreach (var report in Model.Forwarded)
+            {
+                var days = (int)(DateTime.SpecifyKind(DateTime.UtcNow,DateTimeKind.Unspecified) - (report.DateReviewed ?? report.DateCreated)).TotalDays;
+                <li class="shop-item shop-item--stack">
+                    <div class="shop-item__label">
+                        <span class="shop-item__name">@report.Ingredient.IngredientName</span>
+                        <span class="shop-item__amount">@(report.Ingredient.Category?.CategoryName ?? "No category") · @ReportReasons.Label(report.Reason) · waiting @days @(days == 1 ? "day" : "days")</span>
+                        @if (!string.IsNullOrWhiteSpace(report.ReviewNote))
+                        {
+                            <span class="shop-item__amount">Moderator: @report.ReviewNote</span>
+                        }
+                    </div>
+                    <div class="shop-item__actions">
+                        <a asp-controller="ReportedIngredients" asp-action="Resolve" asp-route-id="@report.ReportId" class="btn btn--primary btn--sm">Open</a>
+                    </div>
+                </li>
+            }
+        </ul>
     }
 
-    <h2>Recently closed</h2>
+    <h2 class="page__section">Recently closed</h2>
 
     @if (!Model.Resolved.Any())
     {
         <p class="empty-state">Nothing has been closed yet.</p>
-    } else
+    }
+    else
     {
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Ingredient</th>
-                        <th scope="col">Outcome</th>
-                        <th scope="col">Closed by</th>
-                        <th scope="col">Date</th>
-                        <th scope="col">Note</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var report in Model.Resolved)
-                    {
-                        <tr>
-                            <td>@report.Ingredient.IngredientName</td>
-                            <td>@(report.Resolution == ReportResolutions.Fixed ? "Fixed" : "No change needed")</td>
-                            <td>@(report.Resolver?.DisplayName ?? "Removed account")</td>
-                            <td>@report.DateResolved?.ToString("dd/MM/yyyy")</td>
-                            <td>@report.ResolutionNote</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <ul class="shop-list">
+            @foreach (var report in Model.Resolved)
+            {
+                var isFixed = report.Resolution == ReportResolutions.Fixed;
+                <li class="shop-item shop-item--stack">
+                    <div class="shop-item__label">
+                        <span class="shop-item__name">@report.Ingredient.IngredientName</span>
+                        <span class="shop-item__amount">Closed by @(report.Resolver?.DisplayName ?? "removed account") · @report.DateResolved?.ToString("dd/MM/yyyy")</span>
+                        @if (!string.IsNullOrWhiteSpace(report.ResolutionNote))
+                        {
+                            <span class="shop-item__amount">Note: @report.ResolutionNote</span>
+                        }
+                    </div>
+                    <span class="chip chip--@(isFixed ? "ok" : "none")">@(isFixed ? "Fixed" : "No change needed")</span>
+                </li>
+            }
+        </ul>
     }
 </div>

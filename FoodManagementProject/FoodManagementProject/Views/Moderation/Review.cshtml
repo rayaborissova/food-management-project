@@ -5,9 +5,10 @@
 }
 
 <div class="page">
+    <a asp-controller="Moderation" asp-action="Index" class="back-link">Back to the queue</a>
     <h1 class="page__title">Review suggestion</h1>
 
-    <dl class="details-list">
+    <dl class="details-list card details-card">
         <dt>Suggested ingredient</dt>
         <dd>@Model.Request.RequestedName</dd>
 
@@ -23,14 +24,14 @@
 
     @if (Model.Similar.Any())
     {
-        <h2>Similar existing ingredients</h2>
+        <h2 class="page__section">Similar existing ingredients</h2>
         <p class="page__lead">Check these before approving, so the catalogue doesn't get duplicates.</p>
-        <ul>
+        <ul class="ingredient-results">
             @foreach (var ingredient in Model.Similar)
             {
-                <li>@ingredient.IngredientName (@ingredient.Category?.CategoryName)</li>
+                <li class="pill pill--warn">@ingredient.IngredientName · @(ingredient.Category?.CategoryName ?? "No category")</li>
             }
-        </ul> 
+        </ul>
     }
 
     <form asp-controller="Moderation" asp-action="Approve" method="post">
@@ -39,34 +40,34 @@
 
         <div class="field">
             <label asp-for="FinalName" class="field__label">Ingredient name (you can correct it)</label>
-            <input asp-for="FinalName" class="input" maxlength="150" />
+            <input asp-for="FinalName" class="input input--full" maxlength="150" />
             <span asp-validation-for="FinalName" class="field__error"></span>
         </div>
 
         <div class="field">
             <label asp-for="CategoryId" class="field__label">Category (required to approve)</label>
-            <select asp-for="CategoryId" class="input">
-                <option value="">Choose a category</option>
-                @foreach (var category in Model.Categories)
-                {
-                     <option value="@category.CategoryId">@category.CategoryName</option>
-                }
-            </select>
+            <div class="select-box">
+                <select asp-for="CategoryId" class="input input--full">
+                    <option value="">Choose a category</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId">@category.CategoryName</option>
+                    }
+                </select>
+                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+            </div>
             <span asp-validation-for="CategoryId" class="field__error"></span>
         </div>
 
         <div class="field">
             <label asp-for="ReviewNote" class="field__label">Note to the user (required to reject)</label>
-            <textarea asp-for="ReviewNote" class="input" rows="3" maxlength="300"></textarea>
+            <textarea asp-for="ReviewNote" class="input input--full" rows="3" maxlength="300"></textarea>
             <span asp-validation-for="ReviewNote" class="field__error"></span>
         </div>
 
-        <div class="toolbar">
-            <button type="submit" class="btn btn--sage">Approve and add to catalogue</button>
+        <div class="form-actions">
+            <button type="submit" class="btn btn--sage">Approve</button>
             <button type="submit" asp-controller="Moderation" asp-action="Reject" class="btn btn--danger">Reject</button>
         </div>
     </form>
-
-    <a asp-controller="Moderation" asp-action="Index" class="back-link">Back to the queue</a>
-
 </div>

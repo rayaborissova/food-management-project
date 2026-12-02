@@ -6,36 +6,37 @@
 }
 
 <div class="page">
-    <h1 class="page__title">Reported ingredient</h1>
+    <a asp-controller="ReportedIngredients" asp-action="Index" class="back-link">Back to the list</a>
+    <h1 class="page__title">Close report</h1>
 
     @if (TempData["ReportAdminMessage"] is string message)
     {
-        <p role="status">@message</p>
+        <p class="notice" role="status">@message</p>
     }
 
-    <dl class="details-list">
+    <dl class="details-list card details-card">
         <dt>Ingredient</dt>
         <dd>@report.Ingredient.IngredientName</dd>
 
         <dt>Current category</dt>
-        <dd>@report.Ingredient.Category?.CategoryName</dd>
+        <dd>@(report.Ingredient.Category?.CategoryName ?? "No category")</dd>
 
         <dt>Reason</dt>
         <dd>@ReportReasons.Label(report.Reason)</dd>
-        
+
         <dt>Suggested category</dt>
         <dd>@(report.SuggestedCategory?.CategoryName ?? "None")</dd>
-        
+
         <dt>Note from the reporter</dt>
         <dd>@(string.IsNullOrWhiteSpace(report.Note) ? "None" : report.Note)</dd>
-        
+
         <dt>Moderator's note</dt>
-        <dd>@report.ReviewNote</dd>
+        <dd>@(string.IsNullOrWhiteSpace(report.ReviewNote) ? "None" : report.ReviewNote)</dd>
     </dl>
 
     @if (Model.OtherActiveReports > 0)
     {
-        <p class="page__lead">@Model.OtherActiveReports other active @(Model.OtherActiveReports == 1 ? "report exists" : "reports exist") for this ingredient. Closing this one doesn't close those.</p>
+        <p class="notice">@Model.OtherActiveReports other active @(Model.OtherActiveReports == 1 ? "report exists" : "reports exist") for this ingredient. Closing this one doesn't close those.</p>
     }
 
     <p>
@@ -48,23 +49,22 @@
 
         <div class="field">
             <label asp-for="Resolution" class="field__label">Outcome</label>
-            <select asp-for="Resolution" class="input">
-                <option value="">Choose an outcome</option>
-                <option value="@ReportResolutions.Fixed">Fixed</option>
-                <option value="@ReportResolutions.NoChange">No change needed</option>
-            </select>
+            <div class="select-box">
+                <select asp-for="Resolution" class="input input--full">
+                    <option value="">Choose an outcome</option>
+                    <option value="@ReportResolutions.Fixed">Fixed</option>
+                    <option value="@ReportResolutions.NoChange">No change needed</option>
+                </select>
+                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+            </div>
             <span asp-validation-for="Resolution" class="field__error"></span>
         </div>
 
         <div class="field">
             <label asp-for="Note" class="field__label">Note (required)</label>
-            <textarea asp-for="Note" class="input" rows="3" maxlength="300"></textarea>
+            <textarea asp-for="Note" class="input input--full" rows="3" maxlength="300"></textarea>
             <span asp-validation-for="Note" class="field__error"></span>
         </div>
-
-        <button type="submit" class="btn btn--sage">Close report</button>
+        <button type="submit" class="btn btn--primary">Close report</button>
     </form>
-
-    <a asp-controller="ReportedIngredients" asp-action="Index" class="back-link">Back to the list</a>
-
 </div>

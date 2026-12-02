@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Profile";
+    string Capitalise(string? text) => string.IsNullOrEmpty(text) ? "" : char.ToUpper(text[0]) + text[1..]; // for display
 }
 
 <div class="page">
@@ -9,94 +10,99 @@
 
     @if (TempData["ProfileMessage"] is string message)
     {
-        <p role="status">@message</p>
+        <p class="notice" role="status">@message</p>
     }
 
-    <h2>Account</h2>
-    <dl class="details-list">
+    <div class="card details-card">
+        <h2 class="page__section">Account</h2>
+        <dl class="details-list">
 
-        @if (Model.Role != AppRoles.Regular)
-        {
-            <dt>Role</dt>
-            <dd>@Model.Role</dd>
-        }
+            @if (Model.Role != AppRoles.Regular)
+            {
+                <dt>Role</dt>
+                <dd>@Capitalise(Model.Role)</dd>
+            }
 
-        <dt>Registered</dt>
-        <dd>@Model.Registered.ToString("dd/MM/yyyy")</dd>
+            <dt>Registered</dt>
+            <dd>@Model.Registered.ToString("dd/MM/yyyy")</dd>
 
-        @if (Model.HouseholdName != null)
-        {
-            <dt>Household</dt>
-            <dd>@Model.HouseholdName (@Model.HouseholdRole)</dd>
-        }
-    </dl>
+            @if (Model.HouseholdName != null)
+            {
+                <dt>Household</dt>
+                <dd>@Model.HouseholdName (@Capitalise(Model.HouseholdRole))</dd>
+            }
+        </dl>
+    </div>
 
     @if (User.IsInRole(AppRoles.Regular))
     {
-        <h2>My activity</h2>
-        <ul>
-            <li><a asp-controller="IngredientRequests" asp-action="Index">My ingredient suggestions</a></li>
-            <li><a asp-controller="IngredientReports" asp-action="Index">My reports</a></li>
-        </ul>
+        <div class="card details-card">
+            <h2 class="page__section">My activity</h2>
+            <a asp-controller="IngredientRequests" asp-action="Index" class="inv-more__item"><i class="ti ti-bulb" aria-hidden="true"></i>My ingredient suggestions</a>
+            <a asp-controller="IngredientReports" asp-action="Index" class="inv-more__item"><i class="ti ti-flag" aria-hidden="true"></i>My reports</a>
+        </div>
     }
 
-    <h2>Your details</h2>
-    <form asp-controller="Profile" asp-action="UpdateDetails" method="post">
-        <div asp-validation-summary="ModelOnly" class="form-errors"></div>
+    <div class="card details-card">
+        <h2 class="page__section">Your details</h2>
+        <form asp-controller="Profile" asp-action="UpdateDetails" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-errors"></div>
 
-        <div class="field">
-            <label asp-for="Details.DisplayName" class="field__label"></label>
-            <input asp-for="Details.DisplayName" class="input" maxlength="100" autocomplete="name" />
-            <span asp-validation-for="Details.DisplayName" class="field__error"></span>
-        </div>
+            <div class="field">
+                <label asp-for="Details.DisplayName" class="field__label"></label>
+                <input asp-for="Details.DisplayName" class="input input--full" maxlength="100" autocomplete="name" />
+                <span asp-validation-for="Details.DisplayName" class="field__error"></span>
+            </div>
 
-        <div class="field">
-            <label asp-for="Details.Email" class="field__label"></label>
-            <input asp-for="Details.Email" class="input" maxlength="255" autocomplete="username" />
-            <span asp-validation-for="Details.Email" class="field__error"></span>
-        </div>
+            <div class="field">
+                <label asp-for="Details.Email" class="field__label"></label>
+                <input asp-for="Details.Email" class="input input--full" maxlength="255" autocomplete="username" />
+                <span asp-validation-for="Details.Email" class="field__error"></span>
+            </div>
 
-        <div class="field">
-            <label asp-for="Details.CurrentPassword" class="field__label"></label>
-            <input asp-for="Details.CurrentPassword" class="input" autocomplete="current-password" value="@Model.Details.CurrentPassword" />
-            <span asp-validation-for="Details.CurrentPassword" class="field__error"></span>
-        </div>
+            <div class="field">
+                <label asp-for="Details.CurrentPassword" class="field__label"></label>
+                <input asp-for="Details.CurrentPassword" class="input" autocomplete="current-password" value="@Model.Details.CurrentPassword" />
+                <span asp-validation-for="Details.CurrentPassword" class="field__error"></span>
+            </div>
 
-        <button type="submit" class="btn btn--primary">Save details</button>
-    </form>
+            <button type="submit" class="btn btn--primary">Save details</button>
+        </form>
+    </div>
 
-    <h2>Change password</h2>
-    <form asp-controller="Profile" asp-action="ChangePassword" method="post">
-        <div class="field">
-            <label asp-for="Password.CurrentPassword" class="field__label"></label>
-            <input asp-for="Password.CurrentPassword" class="input" autocomplete="current-password" value="@Model.Password.CurrentPassword" />
-            <span asp-validation-for="Password.CurrentPassword" class="field__error"></span>
-        </div>
+    <div class="card details-card">
+        <h2 class="page__section">Change password</h2>
+        <form asp-controller="Profile" asp-action="ChangePassword" method="post">
+            <div class="field">
+                <label asp-for="Password.CurrentPassword" class="field__label"></label>
+                <input asp-for="Password.CurrentPassword" class="input" autocomplete="current-password" value="@Model.Password.CurrentPassword" />
+                <span asp-validation-for="Password.CurrentPassword" class="field__error"></span>
+            </div>
 
-        <div class="field">
-            <label asp-for="Password.NewPassword" class="field__label"></label>
-            <input asp-for="Password.NewPassword" class="input" autocomplete="new-password" value="@Model.Password.NewPassword" />
-            <span asp-validation-for="Password.NewPassword" class="field__error"></span>
-            <ul class="password-rules" data-for="Password_NewPassword">
-                <li data-rule="length"><i class="ti ti-circle-x" aria-hidden="true"></i>At least 8 characters</li>
-                <li data-rule="letter"><i class="ti ti-circle-x" aria-hidden="true"></i>1 letter</li>
-                <li data-rule="number"><i class="ti ti-circle-x" aria-hidden="true"></i>1 number</li>
-                <li data-rule="special"><i class="ti ti-circle-x" aria-hidden="true"></i>1 special character</li>
-            </ul>
-        </div>
+            <div class="field">
+                <label asp-for="Password.NewPassword" class="field__label"></label>
+                <input asp-for="Password.NewPassword" class="input" autocomplete="new-password" value="@Model.Password.NewPassword" />
+                <span asp-validation-for="Password.NewPassword" class="field__error"></span>
+                <ul class="password-rules" data-for="Password_NewPassword">
+                    <li data-rule="length"><i class="ti ti-circle-x" aria-hidden="true"></i>At least 8 characters</li>
+                    <li data-rule="letter"><i class="ti ti-circle-x" aria-hidden="true"></i>1 letter</li>
+                    <li data-rule="number"><i class="ti ti-circle-x" aria-hidden="true"></i>1 number</li>
+                    <li data-rule="special"><i class="ti ti-circle-x" aria-hidden="true"></i>1 special character</li>
+                </ul>
+            </div>
 
-        <div class="field">
-            <label asp-for="Password.ConfirmPassword" class="field__label"></label>
-            <input asp-for="Password.ConfirmPassword" class="input" autocomplete="new-password" value="@Model.Password.ConfirmPassword" />
-            <span asp-validation-for="Password.ConfirmPassword" class="field__error"></span>
-        </div>
+            <div class="field">
+                <label asp-for="Password.ConfirmPassword" class="field__label"></label>
+                <input asp-for="Password.ConfirmPassword" class="input" autocomplete="new-password" value="@Model.Password.ConfirmPassword" />
+                <span asp-validation-for="Password.ConfirmPassword" class="field__error"></span>
+            </div>
 
-        <button type="submit" class="btn btn--primary">Change password</button>
-    </form>
+            <button type="submit" class="btn btn--primary">Change password</button>
+        </form>
+    </div>
 
-    <h2>Log out</h2>
+    <h2 class="page__section">Log out</h2>
     <form asp-controller="Account" asp-action="Logout" method="post">
         <button type="submit" class="btn btn--danger">Log out</button>
     </form>
-
 </div>

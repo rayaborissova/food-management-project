@@ -5,9 +5,10 @@
 }
 
 <div class="page">
+    <a asp-controller="Recipes" asp-action="Details" asp-route-id="@Model.RecipeId" class="back-link">Back to recipe</a>
     <h1 class="page__title">Report a recipe</h1>
 
-    <dl class="details-list">
+    <dl class="details-list card details-card">
         <dt>Recipe</dt>
         <dd>@Model.RecipeTitle</dd>
 
@@ -21,25 +22,27 @@
 
         <div class="field">
             <label asp-for="Reason" class="field__label"></label>
-            <select asp-for="Reason" class="input">
-                <option value="">Choose a reason</option>
-                @foreach (var reason in RecipeReportReasons.All)
-                {
-                    <option value="@reason.Value">@reason.Label</option>
-                }
-            </select>
+            <div class="select-box">
+                <select asp-for="Reason" class="input input--full">
+                    <option value="">Choose a reason</option>
+                    @foreach (var reason in RecipeReportReasons.All)
+                    {
+                        <option value="@reason.Value">@reason.Label</option>
+                    }
+                </select>
+                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+            </div>
             <span asp-validation-for="Reason" class="field__error"></span>
         </div>
 
         <div class="field">
-            <label asp-for="Note" class="field__label">
-                <textarea asp-for="Note" class="input" rows="3" maxlength="300" placeholder="What is wrong with this recipe?"></textarea>
-                <span asp-validation-for="Note" class="field__error"></span>
-            </label>
+            <label asp-for="Note" class="field__label"></label>
+            <textarea asp-for="Note" class="input input--full" rows="3" maxlength="300" placeholder="What is wrong with this recipe?"></textarea>
+            <span asp-validation-for="Note" class="field__error"></span>
         </div>
 
         <button type="submit" class="btn btn--primary">Send report</button>
     </form>
 
-    <a asp-controller="RecipeReports" asp-action="Index" class="back-link">My recipe reports</a>
+    <p class="recipe-footer-link"><a asp-controller="RecipeReports" asp-action="Index">My recipe reports</a></p>
 </div>

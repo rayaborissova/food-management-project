@@ -326,7 +326,7 @@ public class ShoppingListController : HouseholdControllerBase
             return BadRequest("One or more selected entries are no longer available. Return to the shopping list and refresh.");
         }
 
-        var dateAdded = DateTime.UtcNow; // this is mapped with a utc date
+        var dateAdded = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
 
         foreach (var item in items)
         {
@@ -461,7 +461,7 @@ public class ShoppingListController : HouseholdControllerBase
             return View("EditPurchase", model);
         }
 
-        var dateAdded = DateTime.UtcNow; // this is mapped with a utc date
+        var dateAdded = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
 
         foreach (var row in model.Items)
         {

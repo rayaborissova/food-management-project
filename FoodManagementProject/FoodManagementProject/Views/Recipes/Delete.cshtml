@@ -1,25 +1,25 @@
 ﻿@model FoodManagementProject.Models.Recipe
 
 @{
-    ViewData["Title"] = "Delete recipes";
+    ViewData["Title"] = "Delete recipe";
 }
 
 <div class="page">
+    <a asp-controller="Recipes" asp-action="Details" asp-route-id="@Model.RecipeId" class="back-link">Back to recipe</a>
     <h1 class="page__title">Delete recipe</h1>
 
     <p class="page__lead">This permanently deletes the recipe and its ingredient list. This can't be undone.</p>
 
-    <dl class="details-list">
+    <dl class="details-list card details-card">
         <dt>Recipe</dt>
         <dd>@Model.Title</dd>
 
         <dt>Visibility</dt>
-        <dd>@Model.Visibility</dd>
+        <dd><span class="status status--@Model.Visibility">@Model.Visibility</span></dd>
     </dl>
 
-    <form asp-controller="Recipes" asp-action="Delete" asp-route-id="@Model.RecipeId" method="post">
+    <form asp-controller="Recipes" asp-action="Delete" asp-route-id="@Model.RecipeId" method="post" class="form-actions">
         <button type="submit" class="btn btn--danger-solid">Delete recipe</button>
+        <a asp-controller="Recipes" asp-action="Details" asp-route-id="@Model.RecipeId" class="btn btn--outline">Cancel</a>
     </form>
-
-    <a asp-controller="Recipes" asp-action="Details" asp-route-id="@Model.RecipeId" class="back-link">Cancel</a>
 </div>

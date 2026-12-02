@@ -6,8 +6,8 @@
 
 <div class="page page--picker" data-storage-key="shoppingListSelectedIngredientIds">
 
-    <h1 class="page__title">Add to shopping list </h1>
-    <p class="page__lead">Search for what you need to buy</p>
+    <h1 class="page__title">Add to shopping list</h1>
+    <p class="page__lead">Search for what you need to buy.</p>
 
     <form asp-controller="ShoppingList" asp-action="Add" method="get" class="search">
         <label for="ingredient-search" class="field__label">Search ingredients</label>
@@ -17,7 +17,7 @@
             <button type="submit" class="btn btn--primary search__btn" aria-label="Search"><i class="ti ti-search" aria-hidden="true"></i><span class="search__btn-text">Search</span></button>
         </div>
     </form>
-    
+
     <p class="request-link">Can't find it? <a asp-controller="IngredientRequests" asp-action="Index" asp-route-name="@ViewData["Search"]">Suggest a new ingredient</a></p>
 
     <div class="selection-bar">
@@ -26,13 +26,13 @@
         <button type="button" id="clear-selection" class="btn btn--outline btn--sm" hidden>Clear selection</button>
         <button type="button" id="undo-selection" class="btn btn--outline btn--sm" hidden>Undo clear</button>
     </div>
-        
+
     @if (!Model.Any())
     {
-        <p class="empty-state">No matching ingredients found. Try another search</p>
+        <p class="empty-state">No matching ingredients found. Try another search.</p>
     }
     else
-    { //from add to inventroy page
+    { //from add to inventory page
         <div class="table-wrap" tabindex="0" role="region" aria-label="Ingredient results">
             <table class="data-table">
                 <thead>
